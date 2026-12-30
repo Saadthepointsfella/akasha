@@ -1,0 +1,287 @@
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" fill="#2a0604"/>
+  <g transform="translate(50 50)" fill="none" stroke="#d9af55" stroke-width="1.4">
+    <circle r="22"/><circle r="15" stroke="#9c7327"/>
+    <rect x="-22" y="-22" width="44" height="44"/>
+    <rect x="-22" y="-22" width="44" height="44" transform="rotate(45)"/>
+    <g stroke="#f4d98a"><path d="M0 -22 L0 22 M-22 0 L22 0"/></g>
+    <circle r="3" fill="#f4d98a" stroke="none"/>
+  </g>
+</svg>
+</template>
+<div id="akasha-shell">
+  <div id="bg-texture"></div>
+  <div id="canvas-layer"><div id="cc"></div></div>
+  <div id="overlay-layer">
+    <header class="ak-topbar">
+      <div class="ak-brand-wrap">
+        <div class="ak-brand">
+          <svg class="ak-logo" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" fill="none" r="14" stroke="#d9af55" stroke-dasharray="2 2" stroke-width="1.5"></circle>
+            <circle cx="16" cy="16" fill="none" r="10" stroke="#c79a3a" stroke-width="1"></circle>
+            <path d="M 16 6 L 26 16 L 16 26 L 6 16 Z" fill="none" stroke="#d9af55" stroke-width="1"></path>
+            <circle cx="16" cy="16" fill="#f9edd2" r="2"></circle>
+            <circle cx="16" cy="6" fill="#f9edd2" r="1.5"></circle>
+            <circle cx="26" cy="16" fill="#f9edd2" r="1.5"></circle>
+            <circle cx="16" cy="26" fill="#f9edd2" r="1.5"></circle>
+            <circle cx="6" cy="16" fill="#f9edd2" r="1.5"></circle>
+          </svg>
+          <span class="ak-brand-name">Akasha</span>
+        </div>
+        <div class="ak-separator"></div>
+        <div class="ak-render-label" id="ak-render-label">loading</div>
+      </div>
+      <div class="ak-topbar-actions">
+        <div class="ak-search"><span class="material-symbols-outlined">search</span><input id="arch-search" type="text" placeholder="Search files / tables..." autocomplete="off"></div>
+        <button id="chat-toggle" type="button" aria-expanded="false">&#9776; chat</button>
+        <button class="ak-icon-button" type="button" aria-label="Presence grid" id="btn-presence"><span class="material-symbols-outlined">grid_on</span></button>
+      </div>
+    </header>
+
+    <aside id="left-nav">
+      <div class="ak-core-card">
+        <div class="ak-core-icon"><span class="material-symbols-outlined">memory</span></div>
+        <div>
+          <h2 class="ak-core-title">Akasha</h2>
+          <p class="ak-core-sub">Code map &middot; single view</p>
+        </div>
+      </div>
+      <section style="margin-top:18px">
+        <p class="ak-nav-section-label">Camera</p>
+        <div id="views">
+          <button data-v="free" class="active">free</button>
+          <button data-v="iso">iso</button>
+          <button data-v="low">low angle</button>
+          <button data-v="side">side</button>
+          <button data-v="top">top</button>
+        </div>
+        <p class="ak-nav-section-label" style="margin-top:16px">Map shape</p>
+        <div id="projection">
+          <select id="projection-mode" aria-label="Map shape">
+            <option value="compact">Compact mosaic</option>
+            <option value="rose">Rose window</option>
+            <option value="orrery">Orrery</option>
+            <option value="islands">Islands (folder)</option>
+            <option value="spiral">Spiral (importance)</option>
+            <option value="strata">Strata (layer)</option>
+            <option value="l0">Repo overview (L0)</option>
+          </select>
+          <span id="projection-label">-</span>
+        </div>
+        <p class="ak-nav-section-label" style="margin-top:16px">Lenses</p>
+        <div id="lens-bar">
+          <button data-lens="security" title="Security lens"><span class="material-symbols-outlined">shield</span><b>Security</b></button>
+          <button data-lens="crud" title="Read/Write lens"><span class="material-symbols-outlined">swap_vert</span><b>Read/Write</b></button>
+        </div>
+        <nav class="ak-side-nav" style="margin-top:16px">
+          <button class="interactive" id="left-diagnostics" type="button"><span class="material-symbols-outlined">terminal</span>Diagnostics</button>
+        </nav>
+      </section>
+    </aside>
+
+    <div id="hud-stack">
+    <div id="hud-rows">
+      <div class="ak-prov-row" id="prov-row" aria-label="Run provenance">
+        <span id="prov-files">-</span>
+        <span class="ak-hdot">&middot;</span>
+        <span id="prov-repo">-</span>
+        <span class="ak-hdot">&middot;</span>
+        <span id="prov-commit" role="button" tabindex="0" title="commit unavailable">-</span>
+        <span class="ak-hdot">&middot;</span>
+        <span id="prov-generated" title="-">-</span>
+        <span class="ak-hdot">&middot;</span>
+        <span id="stale-line" data-stale="false"><span id="stale-text">map @ -</span><button id="rescan-btn" type="button" hidden>rescan</button></span>
+        <select id="root-switcher" aria-label="Scan root" hidden></select>
+        <span id="root-pending" data-on="false" title="a different scan root is selected; the rendered map is still the previously loaded root">&#9888; map not reloaded</span>
+      </div>
+      <div class="ak-status-row" id="status-row" aria-label="Honesty status">
+        <span id="st-complete" title="complete: false">partial map</span>
+        <span class="ak-hdot">&middot;</span>
+        <span id="st-tiers"></span>
+        <span class="ak-hdot">&middot;</span>
+        <span id="st-unmodeled">-</span>
+        <span id="st-dirty"></span>
+        <span class="ak-hdot">&middot;</span>
+        <button id="details-btn" type="button" aria-expanded="false">details</button>
+      </div>
+    </div>
+    <div id="envelope" class="ak-envelope" aria-label="Rendered run envelope">
+      <span class="ak-env-field ak-env-mode" id="env-mode">loading</span>
+      <span class="ak-env-field">repo <b id="env-repo">-</b></span>
+      <span class="ak-env-field">commit <b id="env-commit">-</b></span>
+      <span class="ak-env-field">scan <b id="env-scan">-</b></span>
+      <span class="ak-env-field">generated <b id="env-generated">-</b></span>
+      <span class="ak-env-field">render <b id="env-render">-</b></span>
+      <span class="ak-env-field">complete <b id="env-complete">false</b></span>
+    </div>
+    <div id="banner">Loading the promoted Akasha run...</div>
+    <button id="legend-btn" type="button">Legend</button>
+    <div id="coverage-banner" style="display:none;max-width:100%;background:rgba(30,16,4,.82);border:1px solid rgba(224,140,90,.4);border-radius:6px;color:#e8c089;font-family:var(--ak-font-mono);font-size:10px;line-height:1.45;padding:7px 10px;pointer-events:none"></div>
+    </div>
+    <div id="details-panel" hidden aria-label="Honesty details">
+      <div class="dp-sec" id="dp-complete"></div>
+      <div class="dp-sec" id="dp-envelope"><div class="dp-h">run envelope</div></div>
+      <div class="dp-sec" id="dp-coverage-host"><div class="dp-h">coverage sufficiency line</div></div>
+      <div class="dp-sec" id="dp-unmodeled"></div>
+      <div class="dp-sec" id="dp-tiers"></div>
+      <div class="dp-sec" id="dp-dirty"></div>
+    </div>
+    <div id="state-card" role="status" aria-live="polite">
+      <div class="state-title" id="state-title">Loading</div>
+      <div id="state-message">Resolving current.json...</div>
+      <div class="state-detail" id="state-detail"></div>
+    </div>
+
+    <aside id="legend-drawer" aria-label="Legend">
+      <div class="ld-head"><span>Legend</span><button id="ld-close" type="button"><span class="material-symbols-outlined" style="font-size:18px">close</span></button></div>
+      <div id="hud">
+        <div class="title" id="h-title">Akasha is loading the code map</div>
+        <div class="sub" id="h-sub">Built from the saved code-reading results</div>
+      </div>
+    <div id="legend">
+      <span class="l-file">&#9670;</span> <b>code file</b> shown on the map &middot; <span style="color:rgba(211,194,179,.55)">ornament encodes relative connectivity; exact counts in the panel</span><br>
+      <span class="l-data">&#10022;</span> <b>table / function</b> dim = no code found using this yet<br>
+      <span class="l-ray">&#9474;</span> code place that uses this &nbsp; <span class="l-cand">&#10072;</span> debug line<br>
+      <span style="color:#9fb6c8">&#9474;</span> reads &nbsp; <span style="color:#e0975a">&#9474;</span> writes (insert/update/delete) &nbsp; <span style="color:#8cc2be">&#9474;</span> calls a DB function <span style="color:rgba(211,194,179,.5)">&middot; as written in code</span>
+      <div id="lens-hint" style="margin-top:6px;color:rgba(244,217,138,.78)"></div>
+      <div id="legend-gaps" style="margin-top:7px;border-top:1px solid rgba(217,175,85,.18);padding-top:6px">
+        <b style="color:#b88c48">ABSTENTIONS</b> Akasha tried, could not resolve<br>
+        <canvas id="gap-legend" width="500" height="44" style="width:100%;height:auto;margin-top:2px"></canvas>
+        <span style="color:rgba(211,194,179,.5)">distinct from <b>void</b> (empty lattice cell) and <b>dark star</b> (no accepted bridge)</span>
+      </div>
+      <div id="legend-proof" style="margin-top:7px;border-top:1px solid rgba(217,175,85,.18);padding-top:6px">
+        <b style="color:#d9af55">PROOF TIER</b> how this edge/ray was derived<br>
+        <canvas id="proof-legend" width="500" height="40" style="width:100%;height:auto;margin-top:2px"></canvas>
+        <span style="color:rgba(211,194,179,.5)">hue = operation &middot; texture = proof tier &middot; <b>AI ghost</b> is spec-only (no data feeds it)<br><b>the three heights:</b> imports run in the ground (seams), calls arc over the surface, data rays rise to the stars</span>
+      </div>
+      <div id="legend-tesserae" style="margin-top:7px;border-top:1px solid rgba(217,175,85,.18);padding-top:6px">
+        <b style="color:#d9af55">SYMBOL TESSERAE</b> (double-click a selected tile)<br>
+        <span style="color:rgba(211,194,179,.7)">&#9670; function &middot; &#9632; class &middot; &#9650; type &middot; &#9679; constant &middot; ring position = visibility (exported outer, private inner) &middot; size = code size &middot; texture = proof tier</span><br>
+        <span style="color:rgba(211,194,179,.5)">ALL EDGES view: bundle paths are routing, not geometry &middot; absence of an edge is not proof of no relationship</span>
+      </div>
+      <div id="legend-coverage" style="margin-top:7px;border-top:1px solid rgba(217,175,85,.18);padding-top:6px">
+        <b style="color:#d9af55">COVERAGE</b> what this view structurally models / does not model<br>
+        <span style="color:rgba(211,194,179,.7)">partial = faint hatch &middot; unsafe-as-complete = striped warning &middot; manual-review = dark segmented ring</span><br>
+        <canvas id="coverage-legend" width="500" height="40" style="width:100%;height:auto;margin-top:2px"></canvas>
+        <span style="color:rgba(211,194,179,.5)">coverage is a separate channel \u2014 not weaker tile presence, not a gap, not a dark star</span>
+      </div>
+    </div>
+      <div id="coverage-meter"></div>
+      <div class="ld-keys"><b>Keys</b><br>[D] dev timeline &middot; [G] demo gaps &middot; [T] demo proof rays &middot; [C] demo coverage &middot; [A] assembly loop &middot; [I] invariant suite (dev) &middot; [/] search &middot; [L] legend<br><b>Gestures</b> double-click tile = neighborhood &middot; double-click selected tile (or deep zoom) = symbol tesserae &middot; shift-click = trace &middot; drag tile = custom layout</div>
+    </aside>
+    <div id="dark-tray" class="hide"></div>
+    <div id="presence-grid"></div>
+    <div id="dev-hud">
+      <div class="dh-top"><span class="dh-title">DEV · CHANGE TIMELINE</span><span class="dh-keys">[←/→] step · [H] hide</span></div>
+      <div id="dev-mode"></div>
+      <div id="dev-change"></div>
+      <canvas id="dev-swatch" width="440" height="150"></canvas>
+      <div id="dev-vocab"></div>
+    </div>
+
+    <aside id="panel" aria-label="Selection details">
+      <div class="panel-head">
+        <h3 class="panel-title">Details</h3>
+        <button class="panel-close" type="button" onclick="document.getElementById('panel').classList.remove('show')" aria-label="Close inspector"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="panel-card">
+        <div class="pname" id="p-name">No selection</div>
+        <div class="pkind" id="p-kind">SELECT A FILE, TABLE, FUNCTION, OR LINK</div>
+        <div class="chip-row">
+          <span class="ak-chip ak-chip-gold" id="p-chip-primary">FOUND IN CODE</span>
+          <span class="ak-chip ak-chip-muted" id="p-chip-secondary">DON'T DELETE FROM THIS</span>
+        </div>
+      </div>
+      <div id="sel-delete-warn" data-active="false">static view &mdash; don&rsquo;t use as a deletion decision</div>
+      <div class="panel-section">
+        <p class="section-label">Akasha connectivity (data-access topology)</p>
+        <div class="metric-grid" id="p-conn"></div>
+        <div class="note" id="p-conn-note"></div>
+      </div>
+      <div class="panel-section">
+        <p class="section-label">What this shows</p>
+        <div class="row"><span>shown links</span><span id="p-threads">-</span></div>
+        <div class="row"><span>what was found</span><span id="p-iso">-</span></div>
+        <div class="row"><span>external packages</span><span id="p-ext">-</span></div>
+        <div class="row"><span>map view</span><span id="p-scip">-</span></div>
+      </div>
+      <div class="panel-section">
+        <p class="section-label">Security presence evidence</p>
+        <div id="p-security" class="ak-security"><div class="note">Select a table, function, or file to see security/authz-shaped primitives that statically exist in scanned sources.</div></div>
+      </div>
+      <div class="panel-section">
+        <p class="section-label">Scalability presence evidence</p>
+        <div id="p-scalability" class="ak-security"><div class="note">Select a table or file to see scalability-shaped static evidence (data access inside loops; filtered columns with no detected index in scanned sources). Static shapes only — not performance verdicts.</div></div>
+      </div>
+      <div class="panel-section">
+        <p class="section-label">Limits</p>
+        <div class="note" id="p-limits">Akasha shows static presence evidence only. It does not prove enforcement, correctness, coverage, safety, or runtime privilege. &ldquo;Not detected&rdquo; is not proof of absence. canPresentAsCompleteGraph:false.</div>
+      </div>
+      <div class="panel-section">
+        <p class="section-label">Before you act</p>
+        <div class="note" id="p-note">This reads the code as written. It can't see what happens when the app runs. Do not use this as a deletion decision.</div>
+      </div>
+      <div class="panel-section">
+        <p class="section-label">Linked items</p>
+        <ul id="p-neighbors"></ul>
+      </div>
+    </aside>
+
+    <button id="dev-toggle" class="ak-dev-button interactive" type="button"><span class="material-symbols-outlined">terminal</span>Diagnostics</button>
+    <div id="dev-drawer">
+      <div class="dev-title"><span>Diagnostics</span><span>debug modes</span></div>
+      <p class="dev-warning">The "show everything" buttons are for debugging only. They are noisy, they do not show what happens while the app runs, and they are not deletion guidance.</p>
+      <div id="toggles">
+        <button id="t-files" class="active">files</button>
+        <button id="t-stars" class="active">database markers</button>
+        <button id="t-rays" class="off">all file links</button>
+        <button id="t-data-rays" class="off">all code-use lines</button>
+        <button id="t-control" class="off">control evidence</button>
+        <button id="t-scale" class="off">scalability review</button>
+        <button id="t-client" class="off">client privilege evidence</button>
+        <button id="t-review" class="off">review candidates</button>
+        <button id="t-motion" class="active">motion</button>
+        <button id="t-ext" class="active">externals</button>
+        <button id="t-grid" class="active">grid</button>
+      </div>
+    </div>
+
+    <div id="chat-dock" data-state="ready">
+      <div id="chat-resize" title="drag to resize"></div>
+      <div id="chat-main">
+        <div id="chat-topline">
+          <button id="chat-threads-toggle" type="button" aria-expanded="false">&#9776; threads</button>
+          <span id="chat-thread-title">new thread</span>
+          <span class="cd-spacer"></span>
+          <span id="chat-backend">backend -</span>
+          <span id="chat-tokens" title="tokens used in this thread">0 tok</span>
+          <button id="chat-collapse" type="button" aria-label="Collapse chat">&#9662;</button>
+        </div>
+        <div id="chat-threads">
+          <div class="ct-head"><span>Threads</span><button id="ct-new" type="button">+ new</button></div>
+          <div id="ct-list"></div>
+        </div>
+        <div id="chat-stream" aria-live="polite"><div class="cl-empty">Ask about this repo. Every claim in the answer carries its provenance: proven, typed-unknown, or agent inference.</div></div>
+        <div id="chat-missing" hidden></div>
+        <div id="chat-error" hidden></div>
+        <div id="chat-inputrow">
+          <span id="chat-context" hidden></span>
+          <input id="chat-input" type="text" autocomplete="off" placeholder="ask about this repo&hellip;">
+          <button id="chat-send" type="button">ask</button>
+          <button id="chat-stop" type="button" hidden>stop</button>
+        </div>
+      </div>
+    </div>
+    <div id="map-strip" aria-label="Map controls">
+      <div class="ms-group" id="ms-camera"></div>
+      <div class="ms-sep"></div>
+      <div class="ms-group" id="ms-shape"><span id="ms-info" tabindex="0" role="button" aria-label="What this layout claims">&#8505;</span></div>
+      <div class="ms-sep"></div>
+      <div class="ms-group" id="ms-lens"></div>
+      <div class="ms-spacer"></div>
+      <button id="strip-variant" type="button" title="switch between strip and drawer">drawer</button>
+    </div>
+    <div id="hint">drag = move view - wheel = zoom - right-drag = pan - click a file, table, function, or link = inspect</div>
+  </div>
+</div>

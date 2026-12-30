@@ -1,0 +1,5 @@
+{
+ "tuning": ["documenso/documenso", "keras-team/keras", "herdrdev/herdr"],
+ "heldout": ["strukto-ai/mirage", "Mininglamp-OSS/octo-web", "IBM/mcp-context-forge", "inventree/InvenTree", "rustfs/rustfs"],
+ "small": ["lennart-k/rustical"]
+}

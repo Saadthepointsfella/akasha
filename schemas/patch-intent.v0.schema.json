@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/patch-intent.v0.schema.json",
+  "title": "Akasha PatchIntent v0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schemaVersion", "operation", "target", "language", "intentSha256"],
+  "properties": {
+    "schemaVersion": {"const": "akasha.patch_intent.v0"},
+    "operation": {"enum": ["RENAME_SYMBOL", "MOVE_SYMBOL_OR_FILE", "CHANGE_CONTRACT_OR_SIGNATURE", "API_CALL_PATTERN_MIGRATION", "EFFECT_PROPAGATION", "STRUCTURAL_SIBLING_FAMILY_PROPAGATION"]},
+    "target": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "object", "required": ["canonicalSymbol"], "properties": {"canonicalSymbol": {"type": "string", "minLength": 1}, "path": {"type": "string"}, "line": {"type": "integer", "minimum": 0}, "character": {"type": "integer", "minimum": 0}, "container": {"type": ["string", "null"]}}, "additionalProperties": false}
+      ]
+    },
+    "language": {"enum": ["typescript", "python", "rust"]},
+    "newName": {"type": "string"},
+    "destination": {"type": "string"},
+    "oldShape": {},
+    "newShape": {},
+    "contractChange": {},
+    "delta": {"$ref": "contract-delta.v0.schema.json"},
+    "callerAdaptation": {"type": "object"},
+    "expectedRepositoryIdentity": {"type": "object"},
+    "operationDetails": {"type": "object"},
+    "intentSha256": {"type": "string", "pattern": "^[0-9A-F]{64}$"}
+  },
+  "allOf": [
+    {"if": {"properties": {"operation": {"const": "RENAME_SYMBOL"}}}, "then": {"required": ["newName", "expectedRepositoryIdentity"], "properties": {"target": {"type": "object", "required": ["canonicalSymbol", "path"]}}}},
+    {"if": {"properties": {"operation": {"const": "MOVE_SYMBOL_OR_FILE"}}}, "then": {"required": ["destination"]}},
+    {"if": {"properties": {"operation": {"const": "API_CALL_PATTERN_MIGRATION"}}}, "then": {"required": ["oldShape", "newShape"]}},
+    {"if": {"properties": {"operation": {"const": "CHANGE_CONTRACT_OR_SIGNATURE"}}}, "then": {"required": ["delta", "expectedRepositoryIdentity"]}}
+  ]
+}

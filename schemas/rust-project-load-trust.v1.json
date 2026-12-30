@@ -1,0 +1,24 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Akasha exact-state Rust project-load authorization",
+  "$defs":{
+    "authorizationRequest":{
+      "type":"object","additionalProperties":false,"required":["expectedRepositoryIdentity","consent"],
+      "properties":{"expectedRepositoryIdentity":{"type":"string","pattern":"^[A-F0-9]{64}$"},"consent":{"type":"boolean"}}
+    },
+    "authorizationRecord":{
+      "type":"object","additionalProperties":false,
+      "required":["schemaVersion","authorizationId","repositoryId","repositoryRootIdentity","repositoryIdentityHash","rustProjectRoot","scope","permissionReason","authorizedAt","analyzerProvenance","stateNamespace","rustProjectLoadAuthorized"],
+      "properties":{
+        "schemaVersion":{"const":"akasha.rust_project_trust.v1"},
+        "authorizationId":{"type":"string","pattern":"^RUSTTRUST-[A-F0-9]{32}$"},
+        "repositoryId":{"type":"string"},"repositoryRootIdentity":{"type":"string"},
+        "repositoryIdentityHash":{"type":"string","pattern":"^[A-F0-9]{64}$"},
+        "rustProjectRoot":{"type":"string"},"scope":{"const":"EXACT_REPOSITORY_STATE"},
+        "permissionReason":{"type":"string"},"authorizedAt":{"type":"string"},
+        "analyzerProvenance":{"type":"object"},"stateNamespace":{"type":"string"},
+        "rustProjectLoadAuthorized":{"const":true}
+      }
+    }
+  }
+}

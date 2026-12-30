@@ -1,0 +1,1 @@
+{"operation":"CHANGE_CONTRACT_OR_SIGNATURE","target":{"kind":"SYMBOL_QUERY","path":"src/lib.rs","symbolName":"compute","line1Based":3},"delta":{"kind":"INSERT_PARAMETER","position":1,"parameter":{"name":"extra_arg","declaration":"extra_arg: u8"},"callerAdaptation":{"kind":"INSERT_ARGUMENT","position":1,"expression":"0"}}}

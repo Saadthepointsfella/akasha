@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/move-path-lifecycle.v0.schema.json",
+  "title": "Akasha Move path lifecycle action v0",
+  "oneOf": [
+    {"$ref": "#/$defs/modify"}, {"$ref": "#/$defs/create"},
+    {"$ref": "#/$defs/delete"}, {"$ref": "#/$defs/relocate"}
+  ],
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9A-F]{64}$"},
+    "path": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+    "base": {
+      "type": "object",
+      "required": ["schemaVersion", "actionType", "actionId", "pathActionSha256"],
+      "properties": {
+        "schemaVersion": {"const": "akasha.move_path_lifecycle.v0"},
+        "actionId": {"type": "string", "minLength": 1},
+        "pathActionSha256": {"$ref": "#/$defs/sha"}
+      }
+    },
+    "modify": {"allOf": [{"$ref": "#/$defs/base"}, {"type": "object", "required": ["path", "sourceSha256", "expectedSourceIdentity"], "properties": {"actionType": {"const": "MODIFY_FILE"}, "path": {"$ref": "#/$defs/path"}, "sourceSha256": {"$ref": "#/$defs/sha"}, "expectedSourceIdentity": {"type": "string"}}}]},
+    "create": {"allOf": [{"$ref": "#/$defs/base"}, {"type": "object", "required": ["path", "expectedAbsent", "createdBytesBase64", "createdSha256"], "properties": {"actionType": {"const": "CREATE_FILE"}, "path": {"$ref": "#/$defs/path"}, "expectedAbsent": {"const": true}, "createdBytesBase64": {"type": "string"}, "createdSha256": {"$ref": "#/$defs/sha"}, "mode": {"type": "integer"}}}]},
+    "delete": {"allOf": [{"$ref": "#/$defs/base"}, {"type": "object", "required": ["path", "sourceSha256", "expectedSourceIdentity"], "properties": {"actionType": {"const": "DELETE_FILE"}, "path": {"$ref": "#/$defs/path"}, "sourceSha256": {"$ref": "#/$defs/sha"}, "expectedSourceIdentity": {"type": "string"}}}]},
+    "relocate": {"allOf": [{"$ref": "#/$defs/base"}, {"type": "object", "required": ["sourcePath", "destinationPath", "sourceSha256", "expectedSourceIdentity", "destinationExpectedAbsent"], "properties": {"actionType": {"const": "RELOCATE_FILE"}, "sourcePath": {"$ref": "#/$defs/path"}, "destinationPath": {"$ref": "#/$defs/path"}, "sourceSha256": {"$ref": "#/$defs/sha"}, "expectedSourceIdentity": {"type": "string"}, "destinationExpectedAbsent": {"const": true}}}]}
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "repository": "strukto-ai/mirage",
+  "questions": [
+    {
+      "id": "mirage-flow",
+      "type": "flow",
+      "question": "In the Python version, how does a workspace restored from a snapshot notice that a remote file the agent had read has since changed? Explain where the recorded marker for the file comes from when the snapshot is saved, what happens to recorded files on load under the strict policy (with and without a recorded backend revision), when the comparison actually runs, and what makes it fail.",
+      "requiredFunctions": [
+        {"name": "capture_fingerprints", "file": "python/mirage/workspace/snapshot/drift.py", "line": 185},
+        {"name": "install_fingerprints", "file": "python/mirage/workspace/snapshot/drift.py", "line": 275},
+        {"name": "DriftQueue.drain", "file": "python/mirage/workspace/snapshot/drift.py", "line": 111},
+        {"name": "check_drift", "file": "python/mirage/workspace/snapshot/drift.py", "line": 352},
+        {"name": "_preflight", "file": "python/mirage/workspace/workspace/execute.py", "line": 529},
+        {"name": "Dispatcher._prepare", "file": "python/mirage/workspace/dispatcher/dispatcher.py", "line": 2288}
+      ],
+      "requiredFacts": [
+        "At save time the marker comes from the workspace's operation log, meaning the fingerprint or revision the backend returned when the agent moved the bytes, not from a fresh stat.",
+        "On a strict load, a file with a recorded revision is pinned to that revision on its mount and is not queued for a check.",
+        "On a strict load, a file with only a fingerprint is put in a queue of pending checks.",
+        "The queued checks do not run during the load; they run before the first shell line or the first dispatched operation afterwards.",
+        "The check stats the live file and raises ContentDriftError when the live fingerprint differs from the recorded one or the file is gone."
+      ]
+    },
+    {
+      "id": "mirage-locate",
+      "type": "locate",
+      "question": "In the Python server running as a single process, where is it decided that the daemon should shut itself down because it has no workspaces left? What starts the countdown, what cancels it, and what happens if a request is still being served when the countdown ends?",
+      "requiredFunctions": [
+        {"name": "WorkspaceRegistry._exit_when_idle", "file": "python/mirage/server/registry.py", "line": 1053},
+        {"name": "WorkspaceRegistry._start_idle_timer", "file": "python/mirage/server/registry.py", "line": 1062},
+        {"name": "WorkspaceRegistry.request_ended", "file": "python/mirage/server/registry.py", "line": 432},
+        {"name": "WorkspaceRegistry.add", "file": "python/mirage/server/registry.py", "line": 884},
+        {"name": "WorkspaceRegistry._remove", "file": "python/mirage/server/registry.py", "line": 971},
+        {"name": "WorkspaceRegistry._stop_kept", "file": "python/mirage/server/registry.py", "line": 1022}
+      ],
+      "requiredFacts": [
+        "The countdown, of the configured idle grace seconds, starts when the last registered workspace has been removed or stopped.",
+        "Registering a new workspace cancels the countdown.",
+        "If the countdown ends while a request is in flight, the server does not exit then but marks the exit as due, and it exits when the last request in flight ends if there is still no workspace."
+      ]
+    },
+    {
+      "id": "mirage-impact",
+      "type": "impact",
+      "question": "In the TypeScript Slack backend, suppose refusalsDenied were changed to just run the callback it is given, without its error handling. Which filesystem operations on the Slack mount would behave differently for a channel the bot is not allowed to read, what error would come out of them instead of the current one, and would the code that downloads an uploaded attachment's bytes, once the attachment has been looked up, be affected?",
+      "requiredFunctions": [
+        {"name": "refusalsDenied", "file": "typescript/packages/core/src/core/slack/client.ts", "line": 58},
+        {"name": "readdir", "file": "typescript/packages/core/src/core/slack/readdir.ts", "line": 312},
+        {"name": "readChat", "file": "typescript/packages/core/src/core/slack/read.ts", "line": 29},
+        {"name": "followChat", "file": "typescript/packages/core/src/core/slack/read.ts", "line": 124}
+      ],
+      "requiredFacts": [
+        "Listing a Slack directory (readdir) would be affected.",
+        "Reading a day's chat.jsonl (readChat) would be affected.",
+        "Following a day's chat (followChat) would be affected.",
+        "These operations would throw the raw SlackApiError instead of a permission-denied (EACCES) filesystem error.",
+        "Downloading an attachment's bytes would not change, because the download code does not go through refusalsDenied."
+      ]
+    },
+    {
+      "id": "mirage-trace",
+      "type": "trace",
+      "question": "In the Python version, what is the chain of calls from DocsClient.read_doc to refresh_access_token when the Google configuration supplies no ready-made access token and the cached one has expired?",
+      "requiredFunctions": [
+        {"name": "DocsClient.read_doc", "file": "python/mirage/core/gdocs/api.py", "line": 42},
+        {"name": "google_get", "file": "python/mirage/core/google/client.py", "line": 344},
+        {"name": "google_request", "file": "python/mirage/core/google/client.py", "line": 286},
+        {"name": "google_headers", "file": "python/mirage/core/google/client.py", "line": 279},
+        {"name": "TokenManager.get_token", "file": "python/mirage/core/google/client.py", "line": 264},
+        {"name": "TokenManager.get_token", "file": "python/mirage/core/api/oauth.py", "line": 164},
+        {"name": "TokenManager.refresh_pair", "file": "python/mirage/core/google/client.py", "line": 261},
+        {"name": "refresh_access_token", "file": "python/mirage/core/google/client.py", "line": 202}
+      ],
+      "requiredFacts": [
+        "DocsClient.read_doc calls google_get, which calls google_request.",
+        "google_request builds the authorization header through google_headers, which calls get_token on the Google token manager.",
+        "The Google TokenManager.get_token finds no supplied token and hands over to the get_token of its base class, the shared OAuth token manager.",
+        "The base get_token sees the cached token is no longer valid and calls refresh_pair, which the Google token manager implements by calling refresh_access_token."
+      ]
+    },
+    {
+      "id": "mirage-cause",
+      "type": "cause",
+      "question": "In the TypeScript version with no limits configured, running `cat big.log` on a 10,000-line file returns only the first 2,000 lines and still exits with code 0, yet `cat big.log | wc -l` prints 10000. Why is the output cut in the first case and not in the second?",
+      "requiredFunctions": [
+        {"name": "resolveLimit", "file": "typescript/packages/core/src/policy/builtin/output_cap.ts", "line": 77},
+        {"name": "runCommandBody", "file": "typescript/packages/core/src/workspace/node/command_dispatch.ts", "line": 761},
+        {"name": "handlePipe", "file": "typescript/packages/core/src/workspace/executor/pipes.ts", "line": 138}
+      ],
+      "requiredFacts": [
+        "A built-in table gives cat a default limit of 2,000 output lines, which applies when no configured layer sets one.",
+        "The limit is applied to a command's output only when that output goes to the terminal.",
+        "In a pipeline only the last command is treated as writing to the terminal, so cat's output into wc is not cut."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[project]
+name = "akasha-sqlalchemy-basic-fixture"
+version = "0.0.0"
+dependencies = [
+  "sqlalchemy>=2.0"
+]
+
+[tool.pyright]
+include = ["."]
+exclude = ["**/__pycache__", ".venv"]
+pythonVersion = "3.11"
+venvPath = "."
+venv = ".venv"
+useLibraryCodeForTypes = true

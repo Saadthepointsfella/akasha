@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "akasha.adapter_manifest.v0",
+  "adapterId": "sqlalchemy",
+  "displayName": "SQLAlchemy Adapter",
+  "producerKind": "adapter_pipeline",
+  "rendererFrameworkAgnostic": true,
+  "status": "experimental",
+  "consumes": [
+    "python_source",
+    "sqlalchemy_model_definitions"
+  ],
+  "produces": [
+    "data_objects",
+    "data_attributes",
+    "code_data_references",
+    "data_rays",
+    "build_manifest"
+  ],
+  "claimSemantics": {
+    "partialExtraction": true,
+    "canPresentAsCompleteGraph": false,
+    "notRuntimeLineage": true,
+    "notSafeEditGraph": true,
+    "notSecurityVerdict": true
+  }
+}

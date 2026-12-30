@@ -1,0 +1,1 @@
+{"operation":"MOVE_SYMBOL_OR_FILE","target":{"kind":"SYMBOL_QUERY","path":"pkg/settings.py","symbolName":"current_level","line1Based":9},"destination":"pkg/settings_moved.py"}

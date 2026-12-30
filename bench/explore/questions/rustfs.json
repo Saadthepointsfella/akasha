@@ -1,0 +1,89 @@
+{
+  "repository": "rustfs/rustfs",
+  "questions": [
+    {
+      "id": "rustfs-flow",
+      "type": "flow",
+      "question": "On-demand migration is enabled for a bucket. A client GETs a small whole object that so far exists only at the migration source. Which requests go to the source, how do the bytes reach the client while the object also gets stored locally, and what happens to other clients that ask for the same object at the same moment, including when the first request fails or is slow?",
+      "requiredFunctions": [
+        {"name": "DefaultObjectUsecase::on_demand_migration_get", "file": "rustfs/src/app/object/get.rs", "line": 4748},
+        {"name": "odm_get_from_source", "file": "rustfs/src/app/object/get.rs", "line": 5587},
+        {"name": "odm_get_inline", "file": "rustfs/src/app/object/get.rs", "line": 5482},
+        {"name": "BucketOdmState::acquire_pull_slot_with_priority", "file": "rustfs/src/on_demand_migration/sys.rs", "line": 514},
+        {"name": "commit_inline", "file": "rustfs/src/on_demand_migration/pull.rs", "line": 783}
+      ],
+      "requiredFacts": [
+        "After the local read misses, the server sends a HEAD to the source first, and an object no larger than the inline size limit takes the inline path.",
+        "Requests for the same key share one slot: the first becomes the leader that pulls the object and the others become followers.",
+        "The leader reads the object from the source once and splits the stream, sending one copy to the client while a background task writes the other copy to local storage.",
+        "Followers wait for the leader's local write to finish and then read the object locally.",
+        "If the leader fails or takes too long, a follower streams the object directly from the source instead."
+      ]
+    },
+    {
+      "id": "rustfs-locate",
+      "type": "locate",
+      "question": "A bucket has a quota, but the server has no current usage figure for it yet, for example right after an upgrade. Where is it decided whether an upload to that bucket may go ahead, what is used in place of the missing figure, and what happens when there is nothing to use in its place? Say how the answer depends on the way the quota is enforced.",
+      "requiredFunctions": [
+        {"name": "QuotaChecker::check_quota_with_usage_reporting", "file": "crates/ecstore/src/bucket/quota/checker.rs", "line": 63},
+        {"name": "QuotaChecker::usage_or_degraded_baseline", "file": "crates/ecstore/src/bucket/quota/checker.rs", "line": 402}
+      ],
+      "requiredFacts": [
+        "If the bucket's quota uses durable reservations, the missing usage does not block the upload at this check, because the limit is enforced by the reservation at commit time.",
+        "Otherwise the check falls back to the last persisted size of the bucket and compares the quota against that.",
+        "If no persisted size exists either, the check fails with a usage-unavailable error, so the upload is refused."
+      ]
+    },
+    {
+      "id": "rustfs-impact",
+      "type": "impact",
+      "question": "Suppose expiration_action_has_valid_target no longer requires a version id for DeleteVersionAction, and everything else in it stays the same. What changes in each place that evaluates lifecycle rules, and could an object version without a version id then really be deleted by lifecycle expiry? Check both ways a version delete is carried out: the batch of versions the scanner queues, and the expiry of a single object.",
+      "requiredFunctions": [
+        {"name": "expiration_action_has_valid_target", "file": "crates/lifecycle/src/core.rs", "line": 1318},
+        {"name": "Evaluator::eval_inner", "file": "crates/lifecycle/src/evaluator.rs", "line": 80},
+        {"name": "eval_action_from_lifecycle", "file": "crates/ecstore/src/bucket/lifecycle/bucket_lifecycle_ops.rs", "line": 5716},
+        {"name": "lifecycle_expiry_target_version_id", "file": "crates/ecstore/src/bucket/lifecycle/bucket_lifecycle_ops.rs", "line": 5073},
+        {"name": "lifecycle_version_delete_target", "file": "crates/ecstore/src/bucket/lifecycle/bucket_lifecycle_ops.rs", "line": 5696}
+      ],
+      "requiredFacts": [
+        "Evaluator::eval_inner currently replaces a delete-version event for a version without an id with an empty event, and after the change it would let that event through.",
+        "eval_action_from_lifecycle has the same guard and would also start returning the delete-version event.",
+        "The version would still not be deleted by the scanner's batch, because lifecycle_version_delete_target returns nothing for a version without an id, so it is never queued.",
+        "The version would still not be deleted by single-object expiry either, because lifecycle_expiry_target_version_id separately returns an error when a versioned delete has no version id."
+      ]
+    },
+    {
+      "id": "rustfs-trace",
+      "type": "trace",
+      "question": "Trace the calls from notifier_global::notify to NotifyRuleEngine::match_bucket_targets for an ordinary object event. What does each step do before passing the event on?",
+      "requiredFunctions": [
+        {"name": "notifier_global::notify", "file": "crates/notify/src/global.rs", "line": 180},
+        {"name": "NotificationSystem::send_event", "file": "crates/notify/src/integration.rs", "line": 433},
+        {"name": "NotifyPipeline::send_event", "file": "crates/notify/src/pipeline.rs", "line": 105},
+        {"name": "EventNotifier::send", "file": "crates/notify/src/notifier.rs", "line": 245},
+        {"name": "NotifyRuleEngine::match_bucket_targets", "file": "crates/notify/src/rule_engine.rs", "line": 312}
+      ],
+      "requiredFacts": [
+        "notify drops events that come from replication requests, builds the event and calls NotificationSystem::send_event.",
+        "NotificationSystem::send_event forwards the event to NotifyPipeline::send_event.",
+        "NotifyPipeline::send_event records the event in the live history and broadcasts it to live subscribers, then calls EventNotifier::send.",
+        "EventNotifier::send calls match_bucket_targets with the bucket, event name and object key to find the targets to deliver to."
+      ]
+    },
+    {
+      "id": "rustfs-cause",
+      "type": "cause",
+      "question": "RustFS runs behind one reverse proxy whose address is in the trusted proxy list, and the proxy sets X-Forwarded-For. After the trusted proxy validation mode is switched to strict, every request from ordinary outside clients gets an empty HTTP 400. Why?",
+      "requiredFunctions": [
+        {"name": "ProxyChainAnalyzer::analyze_strict", "file": "crates/trusted-proxies/src/proxy/chain.rs", "line": 146},
+        {"name": "ProxyChainAnalyzer::analyze_chain", "file": "crates/trusted-proxies/src/proxy/chain.rs", "line": 78},
+        {"name": "TrustedProxyMiddleware::call", "file": "crates/trusted-proxies/src/middleware/service.rs", "line": 66}
+      ],
+      "requiredFacts": [
+        "The chain that is checked contains the forwarded addresses, including the client's own address, plus the address of the proxy that connected.",
+        "Strict mode requires every address in that chain to be trusted, so the untrusted client address makes validation fail.",
+        "The middleware answers any validation error with an empty 400 response."
+      ]
+    }
+  ]
+}

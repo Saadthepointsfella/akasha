@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/ui-api.v0.2.7.json",
+  "title": "Akasha local UI API v0.2.7",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "previousVersion", "endpoints", "definitions", "threadPersistence", "sseEventVocabulary", "chatCursorContract", "chatEvidenceContract", "chatContextContract"],
+  "properties": {
+    "schemaVersion": { "const": "akasha.ui_api.v0.2.7" },
+    "previousVersion": { "const": "ui-api.v0.2.6.json" },
+    "threadPersistence": { "$ref": "ui-api.v0.2.6.json#/properties/threadPersistence" },
+    "sseEventVocabulary": { "$ref": "ui-api.v0.2.6.json#/properties/sseEventVocabulary" },
+    "chatCursorContract": { "$ref": "ui-api.v0.2.6.json#/properties/chatCursorContract" },
+    "chatEvidenceContract": { "$ref": "ui-api.v0.2.6.json#/properties/chatEvidenceContract" },
+    "chatContextContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selectionFirst", "questionShaped", "quietReasons", "maxVisibleClaims"],
+      "properties": {
+        "selectionFirst": { "const": "POST /api/chat accepts a structured selection and the agent receives it in USER_TURN_CONTEXT before USER_QUESTION" },
+        "questionShaped": { "const": "each turn carries one deterministic questionShape and ordered toolPlan" },
+        "quietReasons": { "const": "typed-unknown reason codes remain machine-readable but user-visible cards expose only short human copy behind a collapsed why affordance" },
+        "maxVisibleClaims": { "const": 4 }
+      }
+    },
+    "endpoints": { "$ref": "ui-api.v0.2.6.json#/properties/endpoints" },
+    "definitions": {
+      "allOf": [
+        { "$ref": "ui-api.v0.2.6.json#/properties/definitions" },
+        { "type": "object", "properties": { "ChatSelection": { "$ref": "#/$defs/ChatSelection" }, "ChatTurnPlan": { "$ref": "#/$defs/ChatTurnPlan" }, "ChatRequest": { "$ref": "#/$defs/ChatRequest" }, "ChatResponse": { "$ref": "#/$defs/ChatResponse" } } }
+      ]
+    }
+  },
+  "$defs": {
+    "ChatSelection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "label", "file", "line", "language", "relatedFiles", "memberFiles"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["file", "symbol", "data_node", "data_ray", "district", "district_arc", "abstention", "coverage", "unknown"] },
+        "label": { "type": "string", "minLength": 1 },
+        "file": { "type": ["string", "null"] }, "line": { "type": ["integer", "null"], "minimum": 1 }, "language": { "type": ["string", "null"] },
+        "relatedFiles": { "type": "array", "maxItems": 24, "items": { "type": "string" }, "uniqueItems": true },
+        "memberFiles": { "type": "array", "maxItems": 24, "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "ChatTurnPlan": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "selectionMode", "questionShape", "toolPlan", "selection"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.chat_turn_plan.v0" },
+        "selectionMode": { "enum": ["none", "selection_first", "explicit_repo_override"] },
+        "questionShape": { "enum": ["repo_overview", "differential", "causal_chain", "selection_file_or_symbol", "selection_data_node", "selection_district", "targeted_evidence"] },
+        "toolPlan": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "selection": { "oneOf": [{ "$ref": "#/$defs/ChatSelection" }, { "type": "null" }] }
+      }
+    },
+    "ChatRequest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["backend", "message", "rootId"],
+      "properties": {
+        "backend": { "enum": ["codex", "claude"] }, "message": { "type": "string", "minLength": 1 }, "rootId": { "type": "string", "minLength": 1 }, "threadId": { "type": "string" },
+        "selection": { "oneOf": [{ "$ref": "#/$defs/ChatSelection" }, { "type": "null" }] }
+      }
+    },
+    "ChatResponse": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "threadId", "status", "turnCursor", "turnPlan", "eventUrl", "backend", "rootId"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.ui.chat.v0.2.7" }, "threadId": { "type": "string" }, "status": { "enum": ["started", "revived", "busy"] }, "turnCursor": { "type": "integer", "minimum": 0 }, "turnPlan": { "$ref": "#/$defs/ChatTurnPlan" }, "eventUrl": { "type": "string", "pattern": "mode=turn.*afterSeq=" }, "backend": { "enum": ["codex", "claude"] }, "rootId": { "type": "string" }
+      }
+    }
+  }
+}

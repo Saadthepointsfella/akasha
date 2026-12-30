@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "akasha.review_candidate.v1",
+  "title": "Akasha Review Candidate v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "generatedFromExistingSidecarsOnly",
+    "claimSemantics",
+    "reviewCandidates",
+    "targetSummaries",
+    "counts"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "akasha.review_candidates.v1" },
+    "generatedFromExistingSidecarsOnly": { "const": true },
+    "claimSemantics": {
+      "type": "object",
+      "required": [
+        "notSecurityVerdict",
+        "notRuntimeLineage",
+        "notSafeEditGraph",
+        "notCompleteGraph",
+        "notDeletionGuidance"
+      ],
+      "properties": {
+        "notSecurityVerdict": { "const": true },
+        "notRuntimeLineage": { "const": true },
+        "notSafeEditGraph": { "const": true },
+        "notCompleteGraph": { "const": true },
+        "notDeletionGuidance": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "joinInputs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["loaded", "path"],
+        "properties": {
+          "loaded": { "type": "boolean" },
+          "path": { "type": "string" },
+          "rowCount": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "reviewCandidates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/reviewCandidate" }
+    },
+    "targetSummaries": {
+      "type": "object",
+      "required": ["files", "dataObjects", "dataRays", "functions"],
+      "properties": {
+        "files": { "type": "object", "additionalProperties": { "$ref": "#/$defs/targetSummary" } },
+        "dataObjects": { "type": "object", "additionalProperties": { "$ref": "#/$defs/targetSummary" } },
+        "dataRays": { "type": "object", "additionalProperties": { "$ref": "#/$defs/targetSummary" } },
+        "functions": { "type": "object", "additionalProperties": { "$ref": "#/$defs/targetSummary" } }
+      },
+      "additionalProperties": false
+    },
+    "counts": { "type": "object" },
+    "thresholds": { "type": "object" },
+    "forbiddenLabelsDetected": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "severity": {
+      "enum": ["info", "review", "strong_review", "critical_review"]
+    },
+    "targetType": {
+      "enum": ["file", "data_object", "data_ray", "function", "unknown"]
+    },
+    "reviewFamily": {
+      "enum": [
+        "privileged_client_path_review",
+        "privileged_with_unknown_control_review",
+        "normal_with_unknown_control_review",
+        "owner_elevated_callable_review",
+        "mixed_credential_paths_review",
+        "unknown_control_coverage_review",
+        "high_reference_unknown_control_review"
+      ]
+    },
+    "evidenceRef": {
+      "type": "object",
+      "required": ["sidecar", "evidenceId"],
+      "properties": {
+        "sidecar": {
+          "enum": [
+            "credential_privilege",
+            "control_coverage",
+            "function_privilege_context",
+            "render_pack"
+          ]
+        },
+        "evidenceId": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "targetRef": {
+      "type": "object",
+      "required": ["targetType", "targetId"],
+      "properties": {
+        "targetType": { "$ref": "#/$defs/targetType" },
+        "targetId": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "reviewCandidate": {
+      "type": "object",
+      "required": [
+        "candidateId",
+        "family",
+        "targetType",
+        "targetId",
+        "severity",
+        "requiredInputStates",
+        "weakestInputState",
+        "severityBeforeCap",
+        "severityAfterCap",
+        "evidenceRefs",
+        "relatedTargets",
+        "safeLabel",
+        "caveat"
+      ],
+      "properties": {
+        "candidateId": { "type": "string" },
+        "family": { "$ref": "#/$defs/reviewFamily" },
+        "targetType": { "$ref": "#/$defs/targetType" },
+        "targetId": { "type": "string" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "requiredInputStates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/requiredInputState" }
+        },
+        "weakestInputState": { "$ref": "#/$defs/evidenceState" },
+        "severityBeforeCap": { "$ref": "#/$defs/severity" },
+        "severityAfterCap": { "$ref": "#/$defs/severity" },
+        "severityCapReason": { "type": "string" },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidenceRef" }
+        },
+        "relatedTargets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/targetRef" }
+        },
+        "safeLabel": { "type": "string" },
+        "caveat": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "evidenceState": {
+      "enum": ["found", "unknown", "ambiguous", "missing"]
+    },
+    "requiredInputState": {
+      "type": "object",
+      "required": ["inputFamily", "evidenceState", "role"],
+      "properties": {
+        "inputFamily": { "type": "string" },
+        "evidenceState": { "$ref": "#/$defs/evidenceState" },
+        "evidenceId": { "type": "string" },
+        "role": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "targetSummary": {
+      "type": "object",
+      "required": [
+        "targetType",
+        "targetId",
+        "candidateCount",
+        "criticalCount",
+        "strongReviewCount",
+        "reviewCount",
+        "families",
+        "candidateIds",
+        "highestSeverity"
+      ],
+      "properties": {
+        "targetType": { "$ref": "#/$defs/targetType" },
+        "targetId": { "type": "string" },
+        "candidateCount": { "type": "integer", "minimum": 0 },
+        "criticalCount": { "type": "integer", "minimum": 0 },
+        "strongReviewCount": { "type": "integer", "minimum": 0 },
+        "reviewCount": { "type": "integer", "minimum": 0 },
+        "families": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reviewFamily" }
+        },
+        "candidateIds": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "highestSeverity": { "$ref": "#/$defs/severity" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

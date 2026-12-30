@@ -1,0 +1,7 @@
+{
+  "name": "supabase-basic-fixture",
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "latest"
+  }
+}

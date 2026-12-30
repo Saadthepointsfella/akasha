@@ -1,0 +1,9 @@
+{
+  "name": "akasha-prisma-callsite-fixture",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fixture repo for Akasha Prisma Call-Site Data Adapter v0 (schema + literal call sites).",
+  "dependencies": {
+    "@prisma/client": "*"
+  }
+}

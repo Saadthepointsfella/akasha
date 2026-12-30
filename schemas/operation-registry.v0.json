@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "akasha.operation_registry.v0",
+  "languages": ["typescript", "python", "rust"],
+  "operations": {
+    "RENAME_SYMBOL": {
+      "lifecycle": "ACTIVE_TARGET",
+      "availability": {
+        "typescript": {"status": "AVAILABLE", "adapter": "typescript_language_service_rename_v0"},
+        "python": {"status": "AVAILABLE", "adapter": "python_ast_import_rename_v0"},
+        "rust": {"status": "AVAILABLE", "adapter": "rust_native_semantic_closure_v0"}
+      }
+    },
+    "MOVE_SYMBOL_OR_FILE": {
+      "lifecycle": "ACTIVE_TARGET",
+      "availability": {
+        "typescript": {"status": "AVAILABLE", "adapter": "typescript_move_candidate_universe_v0"},
+        "python": {"status": "AVAILABLE", "adapter": "python_move_candidate_universe_v0"},
+        "rust": {"status": "AVAILABLE", "adapter": "rust_move_candidate_universe_v0"}
+      }
+    },
+    "CHANGE_CONTRACT_OR_SIGNATURE": {
+      "lifecycle": "ACTIVE_TARGET",
+      "availability": {
+        "typescript": {"status": "AVAILABLE", "adapter": "typescript_contract_operation_v0"},
+        "python": {"status": "AVAILABLE", "adapter": "python_contract_operation_v0"},
+        "rust": {"status": "AVAILABLE", "adapter": "rust_contract_operation_v0"}
+      }
+    },
+    "API_CALL_PATTERN_MIGRATION": {
+      "lifecycle": "ACTIVE_TARGET",
+      "publicMigrations": {
+        "REORDER_POSITIONAL_2": {
+          "nativeLanguages": ["rust", "typescript", "python"],
+          "oldShape": "POSITIONAL_2",
+          "newShape": "POSITIONAL_2_REORDERED",
+          "recipes": {"POSITIONAL_2": {"recipeId": "REORDER_POSITIONAL_2"}}
+        }
+      },
+      "availability": {
+        "typescript": {"status": "AVAILABLE", "adapter": "typescript_api_call_candidate_universe_v0"},
+        "python": {"status": "AVAILABLE", "adapter": "python_api_call_candidate_universe_v0"},
+        "rust": {"status": "AVAILABLE", "adapter": "rust_api_call_candidate_universe_v0"}
+      }
+    },
+    "EFFECT_PROPAGATION": {
+      "lifecycle": "EXPERIMENTAL",
+      "availability": {
+        "typescript": {"status": "EXPERIMENTAL", "reason": "EFFECT_OPERATION_NOT_PRODUCT_READY"},
+        "python": {"status": "EXPERIMENTAL", "reason": "EFFECT_OPERATION_NOT_PRODUCT_READY"},
+        "rust": {"status": "EXPERIMENTAL", "reason": "EFFECT_OPERATION_NOT_PRODUCT_READY"}
+      }
+    },
+    "STRUCTURAL_SIBLING_FAMILY_PROPAGATION": {
+      "lifecycle": "EXPERIMENTAL",
+      "availability": {
+        "typescript": {"status": "EXPERIMENTAL", "reason": "NO_GENERIC_FAMILY_PROVIDER"},
+        "python": {"status": "EXPERIMENTAL", "reason": "NO_GENERIC_FAMILY_PROVIDER"},
+        "rust": {"status": "EXPERIMENTAL", "reason": "NO_GENERIC_FAMILY_PROVIDER"}
+      }
+    }
+  }
+}

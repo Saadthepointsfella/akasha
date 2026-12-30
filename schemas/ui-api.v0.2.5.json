@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/ui-api.v0.2.5.json",
+  "title": "Akasha local UI API v0.2.5",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "previousVersion", "endpoints", "definitions", "threadPersistence", "sseEventVocabulary", "chatCursorContract", "chatEvidenceContract"],
+  "properties": {
+    "schemaVersion": { "const": "akasha.ui_api.v0.2.5" },
+    "previousVersion": { "const": "ui-api.v0.2.4.json" },
+    "threadPersistence": { "$ref": "ui-api.v0.2.4.json#/properties/threadPersistence" },
+    "sseEventVocabulary": { "$ref": "ui-api.v0.2.4.json#/properties/sseEventVocabulary" },
+    "chatCursorContract": { "$ref": "ui-api.v0.2.4.json#/properties/chatCursorContract" },
+    "chatEvidenceContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mountedVerbs", "typedUnknownReason", "readOnly"],
+      "properties": {
+        "mountedVerbs": { "const": ["akasha_who_calls", "akasha_context_card", "akasha_abstentions", "akasha_file_summary", "akasha_repo_overview", "akasha_proven_chain"] },
+        "typedUnknownReason": { "const": "completed chat events emit claims entries with kind=typed_unknown and a reason field whenever TYPED_UNKNOWN(reason) appears in the accepted agent answer" },
+        "readOnly": { "const": true }
+      }
+    },
+    "endpoints": { "$ref": "ui-api.v0.2.4.json#/properties/endpoints" },
+    "definitions": {
+      "allOf": [
+        { "$ref": "ui-api.v0.2.4.json#/properties/definitions" },
+        {
+          "type": "object",
+          "properties": {
+            "ChatClaim": { "$ref": "#/$defs/ChatClaim" },
+            "ChatEvent": { "$ref": "#/$defs/ChatEvent" },
+            "ChatResponse": { "$ref": "#/$defs/ChatResponse" }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "ChatClaim": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "file", "line"],
+          "properties": {
+            "kind": { "const": "spanned" },
+            "file": { "type": "string" },
+            "line": { "type": "integer", "minimum": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "evidenceRefId"],
+          "properties": {
+            "kind": { "const": "evidence_ref_only" },
+            "evidenceRefId": { "type": "string", "minLength": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "reason"],
+          "properties": {
+            "kind": { "const": "typed_unknown" },
+            "reason": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    "ChatEvent": {
+      "type": "object",
+      "required": ["seq", "type", "at"],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 1 },
+        "type": { "enum": ["started", "revived", "output", "completed", "idle_timeout", "error", "history_end"] },
+        "at": { "type": "string" },
+        "backend": { "enum": ["codex", "claude"] },
+        "channel": { "type": "string" },
+        "text": { "type": "string" },
+        "code": { "type": ["integer", "null"] },
+        "usage": { "type": "object" },
+        "idleMs": { "type": "integer", "minimum": 1 },
+        "error": { "type": "string" },
+        "claims": { "type": "array", "items": { "$ref": "#/$defs/ChatClaim" } },
+        "replayedEvents": { "type": "integer", "minimum": 0 },
+        "throughSeq": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "ChatResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "threadId", "status", "turnCursor", "eventUrl", "backend", "rootId"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.ui.chat.v0.2.5" },
+        "threadId": { "type": "string" },
+        "status": { "enum": ["started", "revived", "busy"] },
+        "turnCursor": { "type": "integer", "minimum": 0 },
+        "eventUrl": { "type": "string", "pattern": "mode=turn.*afterSeq=" },
+        "backend": { "enum": ["codex", "claude"] },
+        "rootId": { "type": "string" }
+      }
+    }
+  }
+}

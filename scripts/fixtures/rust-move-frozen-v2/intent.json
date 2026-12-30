@@ -1,0 +1,11 @@
+{
+  "fixtureVersion": "RUST_MOVE_FROZEN_FIXTURE_V2",
+  "language": "rust",
+  "operation": "MOVE_SYMBOL_OR_FILE",
+  "target": "src/old.rs::Foo",
+  "sourcePath": "src/old.rs",
+  "destinationPath": "src/new.rs",
+  "oldModule": "old",
+  "newModule": "new",
+  "symbol": "Foo"
+}

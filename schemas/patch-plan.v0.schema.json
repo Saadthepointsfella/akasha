@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/patch-plan.v0.schema.json",
+  "title": "Akasha PatchPlan v0 (bounded 1-4 extension)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "repositoryIdentity", "sourceSnapshotIdentity", "intents", "operationSubplans", "semanticDependency", "executionOrdering", "rawRecipes", "pathLifecycleActions", "conflictDecisions", "validationPlan", "semanticClosure", "executionReadiness", "patchPlanSha", "patchPlanId"],
+  "properties": {
+    "schemaVersion": {"const": "akasha.patch_plan.v0"},
+    "repositoryIdentity": {"type": "object", "required": ["root", "commit", "tree"]},
+    "sourceSnapshotIdentity": {"type": "object", "required": ["commit", "tree"]},
+    "intents": {"type": "array", "minItems": 1, "maxItems": 4, "items": {"$ref": "patch-intent.v0.schema.json"}},
+    "operationSubplans": {"type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "object"}},
+    "semanticDependency": {"type": "object", "required": ["kind", "reason"], "properties": {"kind": {"enum": ["INDEPENDENT", "ORDERED_DEPENDENCY", "CONFLICT", "UNKNOWN_DEPENDENCY"]}}},
+    "executionOrdering": {"type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "string"}},
+    "rawRecipes": {"type": "array", "items": {"$ref": "raw-recipe.v1.schema.json"}},
+    "pathLifecycleActions": {"type": "array", "items": {"$ref": "move-path-lifecycle.v0.schema.json"}},
+    "conflictDecisions": {"type": "array", "items": {"type": "object"}},
+    "validationPlan": {"$ref": "validation-plan.v0.schema.json"},
+    "semanticClosure": {"type": "object", "required": ["candidateCount", "mustChange", "doNotTouch", "unknown"]},
+    "executionReadiness": {"type": "object", "required": ["state", "marker"]},
+    "patchPlanSha": {"type": "string", "pattern": "^[0-9A-F]{64}$"},
+    "patchPlanId": {"type": "string", "pattern": "^PATCHPLAN-[0-9A-F]{24}$"}
+  }
+}

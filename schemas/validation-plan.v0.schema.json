@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/validation-plan.v0.schema.json",
+  "title": "Akasha ValidationPlan v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "language", "repositoryIdentity", "steps", "environmentAssumptions", "rollbackOnFailure", "state", "validationPlanSha256"],
+  "properties": {
+    "schemaVersion": {"const": "akasha.validation_plan.v0"},
+    "language": {"type": "string", "minLength": 1},
+    "repositoryIdentity": {"type": "object", "required": ["root", "commit", "tree"], "additionalProperties": true},
+    "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+    "environmentAssumptions": {"type": "array", "items": {"type": "string"}},
+    "rollbackOnFailure": {"const": true},
+    "state": {"enum": ["AVAILABLE", "VALIDATION_PLAN_UNAVAILABLE"]},
+    "validationPlanSha256": {"$ref": "#/$defs/sha"}
+  },
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9A-F]{64}$"},
+    "step": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stepId", "class", "argv", "cwd", "timeoutSeconds", "environment", "required", "reason"],
+      "properties": {
+        "stepId": {"type": "string", "minLength": 1},
+        "class": {"enum": ["COMPILE", "TYPECHECK", "FORMAT_CHECK", "LINT", "TEST", "CUSTOM_REPOSITORY_VALIDATION"]},
+        "argv": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "cwd": {"type": "string"},
+        "timeoutSeconds": {"type": "integer", "minimum": 1},
+        "environment": {"type": "object", "additionalProperties": {"type": "string"}},
+        "required": {"type": "boolean"},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

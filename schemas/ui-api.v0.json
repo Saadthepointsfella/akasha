@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/ui-api.v0.json",
+  "title": "Akasha local UI API v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "endpoints", "definitions"],
+  "properties": {
+    "schemaVersion": { "const": "akasha.ui_api.v0" },
+    "endpoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roots", "root", "rescan", "rescanEvents", "backends", "chat", "chatEvents"],
+      "properties": {
+        "roots": { "const": "GET /api/roots" },
+        "root": { "const": "GET /api/root" },
+        "rescan": { "const": "POST /api/rescan" },
+        "rescanEvents": { "const": "GET /api/rescan/events" },
+        "backends": { "const": "GET /api/backends" },
+        "chat": { "const": "POST /api/chat" },
+        "chatEvents": { "const": "GET /api/chat/events" }
+      }
+    },
+    "definitions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["RootSummary", "RootsResponse", "RootResponse", "RescanResponse", "BackendsResponse", "ChatResponse", "ApiError"],
+      "properties": {
+        "RootSummary": { "$ref": "#/$defs/RootSummary" },
+        "RootsResponse": { "$ref": "#/$defs/RootsResponse" },
+        "RootResponse": { "$ref": "#/$defs/RootResponse" },
+        "RescanResponse": { "$ref": "#/$defs/RescanResponse" },
+        "BackendsResponse": { "$ref": "#/$defs/BackendsResponse" },
+        "ChatResponse": { "$ref": "#/$defs/ChatResponse" },
+        "ApiError": { "$ref": "#/$defs/ApiError" }
+      }
+    }
+  },
+  "$defs": {
+    "RootSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "runRoot", "repoPath", "capturedAt", "sourceCommit", "sourceDirty", "citable", "degraded", "active"],
+      "properties": {
+        "id": { "type": "string" },
+        "runRoot": { "type": "string" },
+        "repoPath": { "type": "string" },
+        "capturedAt": { "type": ["string", "null"] },
+        "sourceCommit": { "type": ["string", "null"] },
+        "sourceDirty": { "type": ["boolean", "null"] },
+        "citable": { "type": "boolean" },
+        "degraded": { "type": "boolean" },
+        "active": { "type": "boolean" }
+      }
+    },
+    "RootsResponse": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "roots", "activeRootId"],
+      "properties": { "schemaVersion": { "const": "akasha.ui.roots.v0" }, "roots": { "type": "array", "items": { "$ref": "#/$defs/RootSummary" } }, "activeRootId": { "type": ["string", "null"] } }
+    },
+    "RootResponse": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "root", "staleness"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.ui.root.v0" },
+        "root": { "anyOf": [{ "$ref": "#/$defs/RootSummary" }, { "type": "null" }] },
+        "staleness": {
+          "type": "object", "additionalProperties": false,
+          "required": ["currentHead", "manifestHead", "aheadCount", "dirtyCount", "stale", "reason"],
+          "properties": {
+            "currentHead": { "type": ["string", "null"] }, "manifestHead": { "type": ["string", "null"] },
+            "aheadCount": { "type": ["integer", "null"], "minimum": 0 }, "dirtyCount": { "type": ["integer", "null"], "minimum": 0 },
+            "stale": { "type": "boolean" }, "reason": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "RescanResponse": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "status", "eventUrl", "previousRootId"],
+      "properties": { "schemaVersion": { "const": "akasha.ui.rescan.v0" }, "status": { "enum": ["started", "already_running"] }, "eventUrl": { "const": "/api/rescan/events" }, "previousRootId": { "type": ["string", "null"] } }
+    },
+    "BackendsResponse": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "backends"],
+      "properties": { "schemaVersion": { "const": "akasha.ui.backends.v0" }, "backends": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "onPath", "authenticated", "available", "detail"], "properties": { "id": { "enum": ["codex", "claude"] }, "onPath": { "type": "boolean" }, "authenticated": { "type": "boolean" }, "available": { "type": "boolean" }, "detail": { "type": "string" } } } } }
+    },
+    "ChatResponse": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "threadId", "status", "eventUrl", "backend"],
+      "properties": { "schemaVersion": { "const": "akasha.ui.chat.v0" }, "threadId": { "type": "string" }, "status": { "enum": ["started", "revived", "busy"] }, "eventUrl": { "type": "string" }, "backend": { "enum": ["codex", "claude"] } }
+    },
+    "ApiError": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "error", "message"],
+      "properties": { "schemaVersion": { "const": "akasha.ui.error.v0" }, "error": { "type": "string" }, "message": { "type": "string" } }
+    }
+  }
+}

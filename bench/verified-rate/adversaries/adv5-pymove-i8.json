@@ -1,0 +1,1 @@
+{"operation":"MOVE_SYMBOL_OR_FILE","target":{"kind":"SYMBOL_QUERY","path":"pkg/models.py","symbolName":"Point","line1Based":1},"destination":"pkg/models_moved.py"}

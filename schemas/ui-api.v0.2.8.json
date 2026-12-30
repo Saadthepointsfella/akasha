@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/ui-api.v0.2.8.json",
+  "title": "Akasha local UI API v0.2.8",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "previousVersion", "endpoints", "definitions", "threadPersistence", "sseEventVocabulary", "chatCursorContract", "chatEvidenceContract", "chatContextContract", "operationFacade", "operationEventContract", "planProjectionContract"],
+  "properties": {
+    "schemaVersion": { "const": "akasha.ui_api.v0.2.8" },
+    "previousVersion": { "const": "ui-api.v0.2.7.json" },
+    "threadPersistence": { "$ref": "ui-api.v0.2.7.json#/properties/threadPersistence" },
+    "sseEventVocabulary": { "$ref": "ui-api.v0.2.7.json#/properties/sseEventVocabulary" },
+    "chatCursorContract": { "$ref": "ui-api.v0.2.7.json#/properties/chatCursorContract" },
+    "chatEvidenceContract": { "$ref": "ui-api.v0.2.7.json#/properties/chatEvidenceContract" },
+    "chatContextContract": { "$ref": "ui-api.v0.2.7.json#/properties/chatContextContract" },
+    "endpoints": { "$ref": "ui-api.v0.2.7.json#/properties/endpoints" },
+    "definitions": { "$ref": "ui-api.v0.2.7.json#/properties/definitions" },
+    "operationFacade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["endpoints", "authority"],
+      "properties": {
+        "authority": { "const": "all browser routes delegate to the packaged publicOperation/OperationService boundary" },
+        "endpoints": { "type": "array", "items": { "type": "string" }, "minItems": 12, "uniqueItems": true }
+      }
+    },
+    "operationEventContract": { "$ref": "#/$defs/OperationEvent" },
+    "planProjectionContract": { "oneOf": [{ "$ref": "#/$defs/PlanProjection" }, { "$ref": "#/$defs/PlanProjectionV2" }] }
+  },
+  "$defs": {
+    "OperationEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "eventId", "at", "type", "command", "repositoryId", "indexId", "sessionId", "threadId", "planId", "patchPlanId", "receiptId", "payload"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.ui_operation_event.v1" },
+        "eventId": { "type": "string", "minLength": 1 }, "at": { "type": "string", "format": "date-time" },
+        "requestId": { "type": "string", "minLength": 1 },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "type": { "enum": ["OPERATION_CAPABILITIES", "OPERATION_PREVIEW", "OPERATION_EXECUTION_STARTED", "OPERATION_PREFLIGHT_COMPLETE", "OPERATION_TRANSACTION_STARTED", "OPERATION_VALIDATION_STARTED", "OPERATION_VALIDATION_STEP", "OPERATION_VERIFYING", "OPERATION_VERIFIED", "OPERATION_REFUSED", "OPERATION_FAILED", "OPERATION_ROLLED_BACK", "OPERATION_NO_OP"] },
+        "command": { "type": "string" }, "repositoryId": { "type": "string" }, "indexId": { "type": ["string", "null"] }, "sessionId": { "type": "string" }, "threadId": { "type": "string" },
+        "planId": { "type": ["string", "null"] }, "patchPlanId": { "type": ["string", "null"] }, "receiptId": { "type": ["string", "null"] }, "payload": {}
+      }
+    },
+    "PlanProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "planId", "patchPlanId", "roles", "affectedFiles", "candidateEvidence"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.ui_plan_projection.v1" }, "planId": { "type": ["string", "null"] }, "patchPlanId": { "type": ["string", "null"] },
+        "roles": { "type": "object", "additionalProperties": false, "required": ["MUST_CHANGE", "DO_NOT_TOUCH", "UNKNOWN", "ALREADY_COMPLIANT"], "properties": { "MUST_CHANGE": { "$ref": "#/$defs/IdSet" }, "DO_NOT_TOUCH": { "$ref": "#/$defs/IdSet" }, "UNKNOWN": { "$ref": "#/$defs/IdSet" }, "ALREADY_COMPLIANT": { "$ref": "#/$defs/IdSet" } } },
+        "affectedFiles": { "$ref": "#/$defs/IdSet" }, "candidateEvidence": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "PlanProjectionV2": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "planId", "patchPlanId", "packIdentity", "roles", "affectedFiles", "candidateEvidence", "candidateProjections", "reconciliation"],
+      "properties": {
+        "schemaVersion": {"const":"akasha.ui_plan_projection.v2"},
+        "planId":{"type":["string","null"]}, "patchPlanId":{"type":["string","null"]},
+        "packIdentity":{"type":["object","null"],"additionalProperties":false,"required":["manifestSha256","fileTilesSha256","sourceCommit"],"properties":{"manifestSha256":{"type":"string"},"fileTilesSha256":{"type":"string"},"sourceCommit":{"type":"string"}}},
+        "roles":{"$ref":"#/$defs/PlanProjection/properties/roles"},
+        "affectedFiles":{"$ref":"#/$defs/IdSet"},
+        "candidateEvidence":{"type":"array","items":{"type":"object"}},
+        "candidateProjections":{"type":"array","items":{"$ref":"#/$defs/CandidateProjectionV2"}},
+        "reconciliation":{"type":"object","additionalProperties":false,"required":["requestedCandidateProjections","matchedSymbolProjections","matchedFileProjections","explicitlyNonprojectable","unexplainedUnmatched"],"properties":{"requestedCandidateProjections":{"type":"integer","minimum":0},"matchedSymbolProjections":{"const":0},"matchedFileProjections":{"type":"integer","minimum":0},"explicitlyNonprojectable":{"type":"integer","minimum":0},"unexplainedUnmatched":{"const":0}}}
+      }
+    },
+    "CandidateProjectionV2": {
+      "type":"object", "additionalProperties":false,
+      "required":["projectionKey","candidateId","role","operationState","path","step","symbolNodeId","fileNodeId","projectable","notProjectableReason","projectionLevel","visualRole"],
+      "properties":{
+        "projectionKey":{"type":"string"},"candidateId":{"type":["string","null"]},"role":{"type":["string","null"]},"operationState":{"type":["string","null"]},"path":{"type":["string","null"]},"step":{"type":["object","null"]},
+        "symbolNodeId":{"type":"null"},"fileNodeId":{"type":["string","null"]},"projectable":{"type":"boolean"},"notProjectableReason":{"type":["string","null"]},"projectionLevel":{"enum":["FILE",null]},"visualRole":{"type":["string","null"]}
+      },
+      "allOf":[{"if":{"properties":{"projectable":{"const":true}}},"then":{"properties":{"fileNodeId":{"type":"string","minLength":1},"notProjectableReason":{"type":"null"},"projectionLevel":{"const":"FILE"}}},"else":{"properties":{"fileNodeId":{"type":"null"},"notProjectableReason":{"type":"string","minLength":1},"projectionLevel":{"type":"null"}}}}]
+    },
+    "IdSet": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+  }
+}

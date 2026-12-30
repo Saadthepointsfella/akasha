@@ -1,0 +1,6 @@
+{
+  "name": "akasha-custom-operation-demo-frontend",
+  "private": true,
+  "scripts": {"check": "tsc --noEmit"},
+  "devDependencies": {"typescript": "^5.6.3"}
+}

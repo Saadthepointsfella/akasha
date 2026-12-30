@@ -1,0 +1,1 @@
+To change the order of a function's arguments everywhere, run `akasha change reorder <name> "<new order>"` first. Don't search for the function. If it is still running, wait once with yield_time_ms 300000. DONE means the edits are made and the compiler passed: answer and stop. NEEDS_YOU: fix only the listed lines.

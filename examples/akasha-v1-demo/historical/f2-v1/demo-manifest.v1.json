@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "akasha.demo_manifest.v1",
+  "repositoryId": "akasha-v1-demo",
+  "scenarios": ["base", "rename", "move", "contract", "f2", "custom", "unknown"],
+  "rename": {
+    "typescript": {"target": {"canonicalSymbol": "PaymentProcessor.process", "path": "typescript/rename/payment.ts", "container": "PaymentProcessor"}, "newName": "execute", "oldName": "process"},
+    "python": {"target": {"canonicalSymbol": "python.rename.payment.PaymentProcessor.process", "path": "python/rename/payment.py", "container": "PaymentProcessor"}, "newName": "execute", "oldName": "process"},
+    "rust": {"target": "rust/rename/mod.rs::PaymentProcessor::process", "newName": "execute", "oldName": "process"}
+  },
+  "move": {
+    "typescript": {"target": "typescript/move/legacy_service.ts::AuditService", "sourcePath": "typescript/move/legacy_service.ts", "destination": "typescript/move/audit_service.ts", "oldModule": "legacy_service", "newModule": "audit_service", "symbol": "AuditService"},
+    "python": {"target": "python.move.legacy_service.AuditService", "sourcePath": "python/move/legacy_service.py", "destination": "python/move/audit_service.py", "oldModule": "python.move.legacy_service", "newModule": "python.move.audit_service", "symbol": "AuditService"},
+    "rust": {"target": "rust/legacy_service.rs::AuditService", "sourcePath": "rust/legacy_service.rs", "destination": "rust/audit_service.rs", "oldModule": "legacy_service", "newModule": "audit_service", "symbol": "AuditService"}
+  },
+  "contract": {
+    "typescript": {"target": {"canonicalSymbol": "PaymentGateway.charge", "path": "typescript/contract/gateway.ts", "container": "PaymentGateway"}, "parameter": {"name": "ctx", "type": "RequestContext", "position": 0}, "callerExpression": "ctx"},
+    "python": {"target": {"canonicalSymbol": "python.contract.gateway.PaymentGateway.charge", "path": "python/contract/gateway.py", "container": "PaymentGateway"}, "parameter": {"name": "ctx", "type": "RequestContext", "position": 0}, "callerExpression": "ctx", "callerPosition": 1},
+    "rust": {"target": {"canonicalSymbol": "PaymentGateway::charge", "path": "rust/contract.rs", "container": "PaymentGateway"}, "parameter": {"name": "ctx", "type": "&RequestContext", "position": 0}, "callerExpression": "ctx", "callerPosition": 1}
+  },
+  "f2": {
+    "typescript": {"target": "typescript/events.ts::emit", "terminal": "emit", "oldShape": "emit(eventName, payload)", "newShape": "emit(payload, eventName)", "positiveAlternates": ["logger"], "roles": {"eventName": "EVENT", "payload": "PAYLOAD"}},
+    "python": {"target": "python/events.py::emit", "terminal": "emit", "oldShape": "emit(event_name, payload)", "newShape": "emit(payload, event_name)", "positiveAlternates": ["logger"], "roles": {"event_name": "EVENT", "payload": "PAYLOAD"}},
+    "rust": {"target": "rust/events.rs::emit", "terminal": "emit", "oldShape": "emit(event_name, payload)", "newShape": "emit(payload, event_name)", "positiveAlternates": ["logger"], "roles": {"event_name": "EVENT", "payload": "PAYLOAD"}}
+  },
+  "customOperation": "normalize-event-dispatch-v2",
+  "optionalComposition": "rename-and-expand-payment-contract",
+  "unknown": {"language": "python", "operation": "RENAME_SYMBOL", "target": {"canonicalSymbol": "python.unknown_refusal.process", "path": "python/unknown_refusal.py"}, "newName": "execute", "oldName": "process"}
+}

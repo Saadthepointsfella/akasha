@@ -1,0 +1,14 @@
+[project]
+name = "akasha-django-basic-fixture"
+version = "0.0.0"
+dependencies = [
+  "django>=5.0"
+]
+
+[tool.pyright]
+include = ["."]
+exclude = ["**/__pycache__", ".venv"]
+pythonVersion = "3.11"
+venvPath = "."
+venv = ".venv"
+useLibraryCodeForTypes = true

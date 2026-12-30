@@ -1,0 +1,88 @@
+{
+  "repository": "Mininglamp-OSS/octo-web",
+  "questions": [
+    {
+      "id": "octo-web-flow",
+      "type": "flow",
+      "question": "When the web app is open in several browser tabs, only one of them is supposed to poll the server for the number shown on the smart-summary badge. How is that one tab chosen and how does the choice switch its polling on and off, how do the other tabs get the number and what keeps them from showing a number that belongs to a different space, and what happens when the polling tab is hidden or dies without cleaning up, including how long until a dead tab counts as gone?",
+      "requiredFunctions": [
+        {"name": "createSummaryAttentionRuntime", "file": "packages/dmworksummary/src/runtime/attentionRuntime.ts", "line": 58},
+        {"name": "createAttentionLeader", "file": "packages/dmworksummary/src/utils/summaryAttentionLeader.ts", "line": 218},
+        {"name": "readSummaryAttentionCount", "file": "packages/dmworksummary/src/utils/summaryAttentionBadge.ts", "line": 498}
+      ],
+      "requiredFacts": [
+        "The tabs elect a leader through a lease kept in localStorage, which the leader keeps renewing on a heartbeat.",
+        "Becoming leader starts that tab's attention poll and losing leadership stops it.",
+        "After a tab reads the count from the server, it publishes the count over a BroadcastChannel, and a receiving tab ignores it if the message's space is not the space that tab is currently in.",
+        "A leader tab that becomes hidden resigns and removes its own lease, so a visible tab can take over without waiting for the lease to go stale.",
+        "If the leader dies without cleanup its lease goes stale after 7.5 seconds, and another visible tab then takes the lease over."
+      ]
+    },
+    {
+      "id": "octo-web-locate",
+      "type": "locate",
+      "question": "A signed-in user opens a link to a standalone document in a fresh tab, and the URL carries no session id. Where is it decided which login session left in browser storage is taken over, and what is the outcome when storage holds exactly one session, several sessions of the same user, or sessions of different users, including whether the chosen session is saved again?",
+      "requiredFunctions": [
+        {"name": "adoptStoredSession", "file": "apps/web/src/Layout/recoverSession.ts", "line": 218},
+        {"name": "findUniqueStoredSession", "file": "apps/web/src/Layout/recoverSession.ts", "line": 125},
+        {"name": "findSameIdentityStoredSession", "file": "apps/web/src/Layout/recoverSession.ts", "line": 147}
+      ],
+      "requiredFacts": [
+        "With exactly one stored session, that session is adopted and also saved back to storage.",
+        "With several stored sessions that all have the same user id, the first one is adopted in memory only and is not saved.",
+        "With stored sessions of different user ids, nothing is adopted and the user falls through to the login screen."
+      ]
+    },
+    {
+      "id": "octo-web-impact",
+      "type": "impact",
+      "question": "Suppose redactArgs in the MCP package were changed to return its arguments untouched. Which screens would start showing secrets that sit in a connector's command arguments, through which code that calls it, and would secrets in a remote connector's URL or in secret-named headers and environment variables start showing too?",
+      "requiredFunctions": [
+        {"name": "redactServer", "file": "packages/dmworkmcp/src/utils/redactMcpConfig.ts", "line": 188},
+        {"name": "buildJson", "file": "packages/dmworkmcp/src/api/quickStartTemplates.ts", "line": 82},
+        {"name": "buildPrompt", "file": "packages/dmworkmcp/src/api/quickStartTemplates.ts", "line": 213}
+      ],
+      "requiredFacts": [
+        "The connector configuration shown in an expert's detail view would show the literal arguments, because redactMcpConfig rebuilds each server through redactServer, which calls redactArgs.",
+        "The connector detail's quick-access JSON snippet would show the literal arguments of a connector that runs a local command (stdio), through buildJson.",
+        "The connector detail's quick-access prompt text would show the literal arguments of a stdio connector, through buildPrompt.",
+        "Secrets in a server URL and in secret-named headers and environment variables stay masked, because they are masked by separate code that does not go through redactArgs."
+      ]
+    },
+    {
+      "id": "octo-web-trace",
+      "type": "trace",
+      "question": "For a plain text message with no attachments, and no send operation registered by an extension, what is the chain of calls from createConversationChatSendHandler to wrapSendContentForInjection?",
+      "requiredFunctions": [
+        {"name": "createConversationChatSendHandler", "file": "packages/dmworkbase/src/features/chat-composer/adapters/conversation/createConversationChatSendHandler.ts", "line": 91},
+        {"name": "executeChatSendPlan", "file": "packages/dmworkbase/src/features/chat-composer/application/executeChatSendPlan.ts", "line": 43},
+        {"name": "ConversationChatTransport.execute", "file": "packages/dmworkbase/src/features/chat-composer/adapters/conversation/ConversationChatTransport.ts", "line": 191},
+        {"name": "ConversationChatTransport.executeText", "file": "packages/dmworkbase/src/features/chat-composer/adapters/conversation/ConversationChatTransport.ts", "line": 250},
+        {"name": "Conversation.sendTextAndWaitAck", "file": "packages/dmworkbase/src/Components/Conversation/index.tsx", "line": 1170},
+        {"name": "Conversation.sendMessage", "file": "packages/dmworkbase/src/Components/Conversation/index.tsx", "line": 713},
+        {"name": "ConversationVM.sendMessage", "file": "packages/dmworkbase/src/Components/Conversation/vm.ts", "line": 2771},
+        {"name": "wrapSendContentForInjection", "file": "packages/dmworkbase/src/Utils/sendContentProxy.ts", "line": 90}
+      ],
+      "requiredFacts": [
+        "The handler made by createConversationChatSendHandler runs the send plan through executeChatSendPlan, which calls ConversationChatTransport.execute for each operation.",
+        "The transport handles the text operation in ConversationChatTransport.executeText, which calls the conversation's sendTextAndWaitAck callback.",
+        "Conversation.sendTextAndWaitAck calls Conversation.sendMessage, which calls ConversationVM.sendMessage.",
+        "ConversationVM.sendMessage calls wrapSendContentForInjection before it hands the content to the chat SDK to send."
+      ]
+    },
+    {
+      "id": "octo-web-cause",
+      "type": "cause",
+      "question": "On the morning of January 1, a message that arrived the evening before is shown with a full calendar date in the conversation list, but inside the opened chat the same message is labelled as yesterday with its time. Why do the two places disagree?",
+      "requiredFunctions": [
+        {"name": "getTimeStringAutoShort2", "file": "packages/dmworkbase/src/Utils/time.ts", "line": 66},
+        {"name": "formatMessageTimestamp", "file": "packages/dmworkbase/src/Utils/time.ts", "line": 159}
+      ],
+      "requiredFacts": [
+        "The conversation list formats the time with getTimeStringAutoShort2, while the messages in the chat use formatMessageTimestamp.",
+        "getTimeStringAutoShort2 only considers its relative labels such as yesterday when the message's year equals the current year, so a December 31 message seen on January 1 goes straight to the full date.",
+        "formatMessageTimestamp checks whether the message falls on the previous calendar day without first requiring the same year, so it still says yesterday."
+      ]
+    }
+  ]
+}

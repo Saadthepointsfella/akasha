@@ -1,0 +1,174 @@
+{
+ "repository": "documenso/documenso",
+ "questions": [
+  {
+   "id": "documenso-flow",
+   "type": "flow",
+   "question": "When something happens to a document, for example a recipient finishes signing, how does that event reach the webhooks a team has registered? Cover how the webhooks are chosen, how each delivery is made and what the request carries, what is stored about a delivery, and what happens when the receiving endpoint answers with an error.",
+   "requiredFunctions": [
+    {
+     "name": "triggerWebhook",
+     "file": "packages/lib/server-only/webhooks/trigger/trigger-webhook.ts",
+     "line": 13
+    },
+    {
+     "name": "getAllWebhooksByEventTrigger",
+     "file": "packages/lib/server-only/webhooks/get-all-webhooks-by-event-trigger.ts",
+     "line": 12
+    },
+    {
+     "name": "run",
+     "file": "packages/lib/jobs/definitions/internal/execute-webhook.handler.ts",
+     "line": 9
+    },
+    {
+     "name": "executeWebhookCall",
+     "file": "packages/lib/server-only/webhooks/execute-webhook-call.ts",
+     "line": 23
+    }
+   ],
+   "requiredFacts": [
+    "Only webhooks that are enabled, belong to the event's team and list that event among their event triggers are selected.",
+    "One separate background job (internal.execute-webhook) is queued for each selected webhook, so the HTTP call is made by the job and not inline where the event happened.",
+    "The job sends an HTTP POST with a JSON body (event, payload, creation time, webhook endpoint) to the webhook's URL, with the webhook's secret in the X-Documenso-Secret header.",
+    "Every attempt that gets a result is stored as a webhookCall row holding the status (SUCCESS or FAILED), the request body and the response code, body and headers.",
+    "When the endpoint answers with a non-2xx status, the call is stored as FAILED and the job then throws an error, which leaves any retry to the background job system."
+   ]
+  },
+  {
+   "id": "documenso-locate",
+   "type": "locate",
+   "question": "When an organisation nears or uses up its monthly allowance of documents, emails or API calls, an alert email goes out. Where is it decided that a particular request should set off that alert, at what usage levels does it happen, and what keeps it from going out again on every later request that month?",
+   "requiredFunctions": [
+    {
+     "name": "checkMonthlyQuota",
+     "file": "packages/lib/server-only/rate-limit/check-monthly-quota.ts",
+     "line": 22
+    },
+    {
+     "name": "getQuotaAlertKind",
+     "file": "packages/lib/server-only/rate-limit/get-quota-alert-kind.ts",
+     "line": 22
+    }
+   ],
+   "requiredFacts": [
+    "The decision is made by getQuotaAlertKind, which checkMonthlyQuota calls after adding the request's units to the organisation's monthly counter; checkMonthlyQuota then queues the alert email job.",
+    "There are two alert levels: a warning when usage reaches 80% of the quota, and a quota alert when usage reaches or passes the quota itself.",
+    "Repeats are prevented by comparing the count before the request with the count after it: an alert is returned only when the earlier count was below the threshold and the new count is at or above it."
+   ]
+  },
+  {
+   "id": "documenso-impact",
+   "type": "impact",
+   "question": "Suppose getIsRecipientsTurnToSign were changed to return false, instead of true, for documents whose signing order is not sequential. Which parts of the product would break and how, and which signing paths would keep working?",
+   "requiredFunctions": [
+    {
+     "name": "getIsRecipientsTurnToSign",
+     "file": "packages/lib/server-only/recipient/get-is-recipient-turn.ts",
+     "line": 11
+    },
+    {
+     "name": "handleV1Loader",
+     "file": "apps/remix/app/routes/_recipient+/sign.$token+/_index.tsx",
+     "line": 57
+    },
+    {
+     "name": "handleV1Loader",
+     "file": "apps/remix/app/routes/embed+/_v0+/sign.$token.tsx",
+     "line": 39
+    },
+    {
+     "name": "completeDocumentWithToken",
+     "file": "packages/lib/server-only/document/complete-document-with-token.ts",
+     "line": 58
+    },
+    {
+     "name": "getEnvelopeForRecipientSigning",
+     "file": "packages/lib/server-only/envelope/get-envelope-for-recipient-signing.ts",
+     "line": 163
+    }
+   ],
+   "requiredFacts": [
+    "On the normal signing page, the loader for version 1 envelopes calls it without checking the signing order, so recipients of non-sequential documents would be redirected to the /sign/<token>/waiting page.",
+    "On the embedded signing page, the loader for version 1 envelopes would answer with a 403 embed-waiting-for-turn error for recipients of non-sequential documents who have not yet signed or rejected.",
+    "completeDocumentWithToken would not be affected, because it calls the function only when the document's signing order is SEQUENTIAL.",
+    "Version 2 envelopes would not be affected on either page, because getEnvelopeForRecipientSigning works out the recipient's turn itself and does not call this function."
+   ]
+  },
+  {
+   "id": "documenso-trace",
+   "type": "trace",
+   "question": "When a completed document is sealed, how does execution get from decorateAndSignPdf to createSignatureImage? Give each call in order and the conditions that must hold for the path to be taken.",
+   "requiredFunctions": [
+    {
+     "name": "decorateAndSignPdf",
+     "file": "packages/lib/jobs/definitions/internal/seal-document.handler.ts",
+     "line": 384
+    },
+    {
+     "name": "insertPageOverlays",
+     "file": "packages/lib/server-only/pdf/insert-page-overlay.ts",
+     "line": 17
+    },
+    {
+     "name": "insertFieldInPDFV2",
+     "file": "packages/lib/server-only/pdf/insert-field-in-pdf-v2.ts",
+     "line": 25
+    },
+    {
+     "name": "renderField",
+     "file": "packages/lib/universal/field-renderer/render-field.ts",
+     "line": 32
+    },
+    {
+     "name": "renderSignatureFieldElement",
+     "file": "packages/lib/universal/field-renderer/render-signature-field.ts",
+     "line": 221
+    },
+    {
+     "name": "createFieldSignature",
+     "file": "packages/lib/universal/field-renderer/render-signature-field.ts",
+     "line": 117
+    },
+    {
+     "name": "createSignatureImage",
+     "file": "packages/lib/universal/field-renderer/render-signature-field.ts",
+     "line": 70
+    }
+   ],
+   "requiredFacts": [
+    "The call order is decorateAndSignPdf, insertPageOverlays, insertFieldInPDFV2, renderField, renderSignatureFieldElement, createFieldSignature, createSignatureImage.",
+    "decorateAndSignPdf takes this path only for envelopes whose internalVersion is 2.",
+    "renderField goes to renderSignatureFieldElement only when the field's type is SIGNATURE.",
+    "createFieldSignature calls createSignatureImage only when the field's signature has a base64 image (signatureImageAsBase64)."
+   ]
+  },
+  {
+   "id": "documenso-cause",
+   "type": "cause",
+   "question": "An organisation had its email sending disabled for a week and then enabled again. Pending documents whose automatic signing reminder came due during that week never send another automatic reminder, even though the recipients still have not signed and the documents are set to repeat reminders. Documents whose next reminder came due after that week are fine. Nobody has edited or resent the affected documents. Why did their reminders stop for good?",
+   "requiredFunctions": [
+    {
+     "name": "run",
+     "file": "packages/lib/jobs/definitions/internal/process-signing-reminder.handler.ts",
+     "line": 34
+    },
+    {
+     "name": "run",
+     "file": "packages/lib/jobs/definitions/internal/send-signing-reminders-sweep.handler.ts",
+     "line": 8
+    },
+    {
+     "name": "updateRecipientNextReminder",
+     "file": "packages/lib/server-only/recipient/update-recipient-next-reminder.ts",
+     "line": 13
+    }
+   ],
+   "requiredFacts": [
+    "The job that processes one reminder first claims it by updating the recipient, which sets nextReminderAt to null before it checks whether the organisation's emails are disabled.",
+    "When emails are disabled the job returns early, so it never reaches the updateRecipientNextReminder call at its end that would schedule the next reminder, and nextReminderAt stays null.",
+    "The periodic sweep only picks recipients whose nextReminderAt is at or before the current time, so a recipient with a null nextReminderAt is never picked again, and enabling emails does not recalculate it."
+   ]
+  }
+ ]
+}

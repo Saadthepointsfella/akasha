@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "akasha.function_privilege_context_evidence.v1",
+  "title": "Akasha Function Privilege Context Evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evidenceId",
+    "family",
+    "target",
+    "sourceAdapter",
+    "sourceArtifact",
+    "acceptance",
+    "privilegeContext",
+    "callableKind",
+    "sourceEvidenceKind",
+    "reviewSeverity",
+    "safeLabel",
+    "caveat"
+  ],
+  "properties": {
+    "evidenceId": { "type": "string", "minLength": 1 },
+    "family": { "const": "function_privilege_context" },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetType", "targetId"],
+      "properties": {
+        "targetType": {
+          "enum": ["function", "data_object", "data_ray", "file", "unknown"]
+        },
+        "targetId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "sourceAdapter": { "type": "string", "minLength": 1 },
+    "sourceArtifact": { "type": "string", "minLength": 1 },
+    "acceptance": {
+      "enum": ["accepted", "candidate", "rejected", "ambiguous", "not_applicable"]
+    },
+    "privilegeContext": {
+      "enum": ["caller", "owner", "elevated", "normal", "unknown", "ambiguous"]
+    },
+    "callableKind": {
+      "enum": [
+        "database_function",
+        "application_function",
+        "rpc_function",
+        "stored_procedure",
+        "route_handler",
+        "unknown"
+      ]
+    },
+    "sourceEvidenceKind": {
+      "enum": [
+        "postgres_security_definer",
+        "postgres_security_invoker",
+        "mysql_definer",
+        "framework_admin_context",
+        "unknown"
+      ]
+    },
+    "operationSurface": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "callableName": { "type": "string" },
+        "schemaName": { "type": "string" },
+        "qualifiedName": { "type": "string" }
+      }
+    },
+    "reviewSeverity": {
+      "enum": ["info", "review", "strong_review"]
+    },
+    "safeLabel": { "type": "string", "minLength": 1 },
+    "caveat": { "type": "string", "minLength": 1 }
+  }
+}

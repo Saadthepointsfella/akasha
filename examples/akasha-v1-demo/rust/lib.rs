@@ -1,0 +1,10 @@
+pub mod rename;
+pub mod legacy_service;
+pub mod move_consumer;
+pub mod other_area;
+pub use crate::legacy_service::AuditService;
+pub mod contract;
+pub mod contract_impl;
+pub mod contract_callers;
+pub mod contract_unrelated;
+pub mod events;

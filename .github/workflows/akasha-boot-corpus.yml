@@ -1,0 +1,98 @@
+name: Akasha boot corpus
+
+# Boots real public repositories end to end (init, render, headless UI load, status) and fails on a new
+# hang, crash, silent zero, count mismatch, UI invariant failure or broken support claim.
+# Known failures live in bench/boot/expected.json; only regressions fail the job.
+
+# Cost (private repo: Windows bills 2x, macOS 10x Linux minutes):
+#   push to main, pull requests: smoke set on Windows + Ubuntu
+#   nightly:                     smoke set on macOS
+#   weekly (Sunday), dispatch:   full corpus on Ubuntu, smoke set on Windows and macOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 * * *"
+    - cron: "23 6 * * 0"
+
+jobs:
+  boot:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event.schedule == '23 3 * * *' && '["macos-latest"]' || (github.event.schedule == '23 6 * * 0' || github.event_name == 'workflow_dispatch') && '["windows-latest","ubuntu-latest","macos-latest"]' || '["windows-latest","ubuntu-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ ((github.event.schedule == '23 6 * * 0' || github.event_name == 'workflow_dispatch') && matrix.os == 'ubuntu-latest') && 350 || 90 }}
+    env:
+      BOOT_SCOPE: ${{ ((github.event.schedule == '23 6 * * 0' || github.event_name == 'workflow_dispatch') && matrix.os == 'ubuntu-latest') && 'full' || 'smoke' }}
+    steps:
+      - name: Work folders under the runner temp folder (the runner context is not available in job env)
+        shell: bash
+        run: |
+          echo "AKASHA_BOOT_WORK=$RUNNER_TEMP/boot" >> "$GITHUB_ENV"
+          echo "AKASHA_PLAYWRIGHT_FROM=$RUNNER_TEMP/pw" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.0.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rust-analyzer
+      - run: pnpm install --frozen-lockfile
+      - name: Swap in the native esbuild binary, as an install with scripts allowed does
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          dir=$(ls -d node_modules/.pnpm/esbuild@*/node_modules/esbuild | tail -1)
+          node "$dir/install.js"
+      - name: Playwright in its own folder, so the repository lockfile stays untouched
+        shell: bash
+        run: |
+          mkdir -p "$AKASHA_PLAYWRIGHT_FROM" && cd "$AKASHA_PLAYWRIGHT_FROM"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.64.1
+          npx playwright install --with-deps chromium
+      - name: Boot corpus (${{ env.BOOT_SCOPE }})
+        shell: bash
+        run: |
+          if [ "$BOOT_SCOPE" = full ]; then
+            node bench/boot/run.mjs --label ci-full --jobs 2
+          else
+            node bench/boot/run.mjs --label ci-smoke --smoke --jobs 2
+          fi
+      - name: Loading the UI makes no request off 127.0.0.1 (demo repository)
+        shell: bash
+        run: |
+          test -f dist/akasha-cli-v0.cjs || pnpm run akasha:build:cli:v0
+          demo="$RUNNER_TEMP/offhost-demo"; cp -r examples/akasha-v1-demo "$demo"
+          (cd "$demo" && git init -q && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -qm demo)
+          export AKASHA_STATE_ROOT="$RUNNER_TEMP/offhost-state"
+          node dist/akasha-cli-v0.cjs init "$demo" --json > /dev/null
+          run=$(node dist/akasha-cli-v0.cjs status "$demo" --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).index.runRoot))')
+          node bench/boot/offhost-gate.mjs --repo "$demo" --run "$run"
+          echo "DEMO_REPO=$demo" >> "$GITHUB_ENV"; echo "DEMO_RUN=$run" >> "$GITHUB_ENV"
+      - name: A map-chat turn on a selected file stays under its token ceiling (demo repository)
+        shell: bash
+        run: node scripts/chat-turn-budget-v1-test.mjs --repo "$DEMO_REPO" --run "$DEMO_RUN"
+      - name: The chat's card and the details panel give the same caller count for every file (demo repository)
+        shell: bash
+        run: node scripts/chat-card-panel-agree-v1-test.mjs --run "$DEMO_RUN"
+      - name: Keep the per-repo results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-corpus-${{ env.BOOT_SCOPE }}-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/boot/runs/*/summary.json
+            ${{ runner.temp }}/boot/runs/*/rows.jsonl
+            ${{ runner.temp }}/boot/runs/*/raw/*/row.json
+          if-no-files-found: warn

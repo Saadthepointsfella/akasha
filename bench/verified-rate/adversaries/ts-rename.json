@@ -1,0 +1,1 @@
+{"operation":"RENAME_SYMBOL","target":{"kind":"SYMBOL_QUERY","path":"src/a.ts","symbolName":"oldFn"},"newName":"newFn"}

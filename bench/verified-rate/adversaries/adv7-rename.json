@@ -1,0 +1,1 @@
+{"operation":"RENAME_SYMBOL","target":{"kind":"SYMBOL_QUERY","path":"src/lib.rs","symbolName":"old_fn","line1Based":3},"newName":"new_fn"}

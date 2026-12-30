@@ -1,0 +1,56 @@
+{
+  "schema": "akasha.custom_operation.v1",
+  "operationId": "COP-NORMALIZE-EVENT-DISPATCH-V2",
+  "name": "normalize-event-dispatch-v2",
+  "displayName": "Normalize event dispatch v2",
+  "description": "Reorders the two positional event-dispatch arguments across the TypeScript frontend, Python backend, and Rust worker.",
+  "repositoryIdentity": {
+    "repositoryId": "custom-operation-cross-language",
+    "canonicalRootFingerprint": "2B35D5E94473CABD0492596FA38D9BD25C77396EEA9B65B6E45CD10CDC2C6FB1"
+  },
+  "parameters": [
+    {"name": "typescriptTarget", "type": "CANONICAL_TARGET", "required": true, "description": "Canonical TypeScript emit target", "language": "typescript"},
+    {"name": "pythonTarget", "type": "CANONICAL_TARGET", "required": true, "description": "Canonical Python emit target", "language": "python"},
+    {"name": "rustTarget", "type": "CANONICAL_TARGET", "required": true, "description": "Canonical Rust emit target", "language": "rust"}
+  ],
+  "steps": [
+    {
+      "stepId": "typescript-dispatch",
+      "operation": "API_CALL_PATTERN_MIGRATION",
+      "language": "typescript",
+      "target": {"kind": "PARAM_TARGET", "parameter": "typescriptTarget"},
+      "intentTemplate": {
+        "oldShape": {"kind": "LITERAL", "value": "emit(eventName, payload)"},
+        "newShape": {"kind": "LITERAL", "value": "emit(payload, eventName)"},
+        "operationDetails": {"engineContext": {"terminal": "emit", "frozen_recipe_definitions": {"POSITIONAL_2": {"recipeId": "REORDER_POSITIONAL_2"}}, "positive_alternate_qualifiers": ["console"], "shape_state_contracts": {"DECLARATION_POSITIONAL_2": {"migrationState": "ALREADY_COMPLIANT", "authority": "fixture_api_declaration_contract"}}, "old_role_order": ["EVENT", "PAYLOAD"], "new_role_order": ["PAYLOAD", "EVENT"], "expression_role_facts": {"eventName": "EVENT", "payload": "PAYLOAD"}}}
+      },
+      "dependsOn": []
+    },
+    {
+      "stepId": "python-dispatch",
+      "operation": "API_CALL_PATTERN_MIGRATION",
+      "language": "python",
+      "target": {"kind": "PARAM_TARGET", "parameter": "pythonTarget"},
+      "intentTemplate": {
+        "oldShape": {"kind": "LITERAL", "value": "emit(event_name, payload)"},
+        "newShape": {"kind": "LITERAL", "value": "emit(payload, event_name)"},
+        "operationDetails": {"engineContext": {"terminal": "emit", "frozen_recipe_definitions": {"POSITIONAL_2": {"recipeId": "REORDER_POSITIONAL_2"}}, "positive_alternate_qualifiers": ["logger"], "old_role_order": ["EVENT", "PAYLOAD"], "new_role_order": ["PAYLOAD", "EVENT"], "expression_role_facts": {"event_name": "EVENT", "payload": "PAYLOAD"}}}
+      },
+      "dependsOn": []
+    },
+    {
+      "stepId": "rust-dispatch",
+      "operation": "API_CALL_PATTERN_MIGRATION",
+      "language": "rust",
+      "target": {"kind": "PARAM_TARGET", "parameter": "rustTarget"},
+      "intentTemplate": {
+        "oldShape": {"kind": "LITERAL", "value": "emit(event_name, payload)"},
+        "newShape": {"kind": "LITERAL", "value": "emit(payload, event_name)"},
+        "operationDetails": {"engineContext": {"terminal": "emit", "frozen_recipe_definitions": {"POSITIONAL_2": {"recipeId": "REORDER_POSITIONAL_2"}}, "positive_alternate_qualifiers": ["logger"], "shape_state_contracts": {"GENERIC_CALL": {"migrationState": "ALREADY_COMPLIANT", "authority": "fixture_api_declaration_contract"}}, "old_role_order": ["EVENT", "PAYLOAD"], "new_role_order": ["PAYLOAD", "EVENT"], "expression_role_facts": {"event_name": "EVENT", "payload": "PAYLOAD"}}}
+      },
+      "dependsOn": []
+    }
+  ],
+  "metadata": {"createdBy": "agent", "createdAt": "2026-08-30T00:00:00.000Z", "schemaVersion": "1"},
+  "definitionSha256": "D9AA6E7CB81BCBC04B36EE85DB905152C992B5F7378D1CF5FAE113022ECB1DF8"
+}

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/ui-api.v0.2.4.json",
+  "title": "Akasha local UI API v0.2.4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "previousVersion", "endpoints", "definitions", "threadPersistence", "sseEventVocabulary", "chatCursorContract"],
+  "properties": {
+    "schemaVersion": { "const": "akasha.ui_api.v0.2.4" },
+    "previousVersion": { "const": "ui-api.v0.2.3.json" },
+    "threadPersistence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "durable", "listEndpoint", "historyMode", "note"],
+      "properties": {
+        "scope": { "const": "process_local" },
+        "durable": { "const": false },
+        "listEndpoint": { "const": "GET /api/threads" },
+        "historyMode": { "const": "GET /api/chat/events?threadId=<id>&mode=history" },
+        "note": { "const": "Thread list and explicit history replay survive within the running server process only; they are not durable across server restart." }
+      }
+    },
+    "sseEventVocabulary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rescan", "chat"],
+      "properties": {
+        "rescan": { "$ref": "ui-api.v0.2.2.json#/properties/sseEventVocabulary/properties/rescan" },
+        "chat": { "const": ["started", "revived", "output", "completed", "idle_timeout", "error", "history_end"] }
+      }
+    },
+    "chatCursorContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["responseCursor", "turnStream", "historyStream", "clientDefense", "tokenAccounting"],
+      "properties": {
+        "responseCursor": { "const": "POST /api/chat returns turnCursor equal to the last pre-turn event sequence" },
+        "turnStream": { "const": "GET /api/chat/events?threadId=<id>&mode=turn&afterSeq=<turnCursor> emits only events with seq greater than turnCursor" },
+        "historyStream": { "const": "GET /api/chat/events?threadId=<id>&mode=history returns a finite labeled history snapshot ending in history_end" },
+        "clientDefense": { "const": "turn clients ignore every event whose seq is less than or equal to turnCursor" },
+        "tokenAccounting": { "const": "usage is accumulated only from the accepted completed event for the active turn; history usage is never recounted" }
+      }
+    },
+    "endpoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roots", "root", "activateRoot", "abstentions", "symbolContext", "activity", "lanes", "health", "rescan", "rescanEvents", "backends", "threads", "chat", "chatEvents", "renderPack", "renderPackManifest", "renderPackSection"],
+      "properties": {
+        "roots": { "const": "GET /api/roots" }, "root": { "const": "GET /api/root" }, "activateRoot": { "const": "POST /api/root/activate" },
+        "abstentions": { "const": "GET /api/root/abstentions" }, "symbolContext": { "const": "GET /api/symbol-context?file=&line=" },
+        "activity": { "const": "GET /api/activity?limit=" }, "lanes": { "const": "GET /api/lanes" }, "health": { "const": "GET /api/health" },
+        "rescan": { "const": "POST /api/rescan" }, "rescanEvents": { "const": "GET /api/rescan/events" },
+        "backends": { "const": "GET /api/backends" }, "threads": { "const": "GET /api/threads" }, "chat": { "const": "POST /api/chat" }, "chatEvents": { "const": "GET /api/chat/events" },
+        "renderPack": { "const": "GET /api/render-pack?rootId=" }, "renderPackManifest": { "const": "GET /api/render-pack/manifest?rootId=" },
+        "renderPackSection": { "const": "GET /api/render-pack/sections/<section>?rootId=" }
+      }
+    },
+    "definitions": {
+      "allOf": [
+        { "$ref": "ui-api.v0.2.3.json#/properties/definitions" },
+        {
+          "type": "object",
+          "properties": {
+            "ChatEvent": { "$ref": "#/$defs/ChatEvent" },
+            "ChatResponse": { "$ref": "#/$defs/ChatResponse" }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "ChatEvent": {
+      "type": "object",
+      "required": ["seq", "type", "at"],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 1 },
+        "type": { "enum": ["started", "revived", "output", "completed", "idle_timeout", "error", "history_end"] },
+        "at": { "type": "string" },
+        "backend": { "enum": ["codex", "claude"] },
+        "channel": { "type": "string" },
+        "text": { "type": "string" },
+        "code": { "type": ["integer", "null"] },
+        "usage": { "type": "object" },
+        "idleMs": { "type": "integer", "minimum": 1 },
+        "error": { "type": "string" },
+        "claims": { "type": "array" },
+        "replayedEvents": { "type": "integer", "minimum": 0 },
+        "throughSeq": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "ChatResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "threadId", "status", "turnCursor", "eventUrl", "backend", "rootId"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.ui.chat.v0.2.4" },
+        "threadId": { "type": "string" },
+        "status": { "enum": ["started", "revived", "busy"] },
+        "turnCursor": { "type": "integer", "minimum": 0 },
+        "eventUrl": { "type": "string", "pattern": "mode=turn.*afterSeq=" },
+        "backend": { "enum": ["codex", "claude"] },
+        "rootId": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+pub fn emit<A, B>(_first: A, _second: B) {}
+pub fn dispatch(event_name: &str, payload: &[u8]) {
+    emit(event_name, payload);
+    emit(event_name, payload);
+    emit(payload, event_name);
+    logger::emit(event_name, payload);
+}
+mod logger { pub use super::emit; }

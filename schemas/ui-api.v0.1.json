@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/ui-api.v0.1.json",
+  "title": "Akasha local UI API v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "endpoints", "definitions", "threadPersistence", "sseEventVocabulary"],
+  "properties": {
+    "schemaVersion": { "const": "akasha.ui_api.v0.1" },
+    "threadPersistence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "durable", "note"],
+      "properties": {
+        "scope": { "const": "out_of_scope_v0_1" },
+        "durable": { "const": false },
+        "note": { "const": "Threads are process-local only; durable list/create/replay endpoints are not part of v0.1." }
+      }
+    },
+    "endpoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roots", "root", "abstentions", "symbolContext", "activity", "lanes", "health", "rescan", "rescanEvents", "backends", "chat", "chatEvents"],
+      "properties": {
+        "roots": { "const": "GET /api/roots" },
+        "root": { "const": "GET /api/root" },
+        "abstentions": { "const": "GET /api/root/abstentions" },
+        "symbolContext": { "const": "GET /api/symbol-context?file=&line=" },
+        "activity": { "const": "GET /api/activity?limit=" },
+        "lanes": { "const": "GET /api/lanes" },
+        "health": { "const": "GET /api/health" },
+        "rescan": { "const": "POST /api/rescan" },
+        "rescanEvents": { "const": "GET /api/rescan/events" },
+        "backends": { "const": "GET /api/backends" },
+        "chat": { "const": "POST /api/chat" },
+        "chatEvents": { "const": "GET /api/chat/events" }
+      }
+    },
+    "sseEventVocabulary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rescan", "chat"],
+      "properties": {
+        "rescan": { "const": ["started", "progress", "completed", "failed"] },
+        "chat": { "const": ["started", "revived", "output", "completed", "idle_timeout", "error"] }
+      }
+    },
+    "definitions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["RootSummary", "RootsResponse", "RootResponse", "AbstentionsResponse", "SymbolContextResponse", "ActivityResponse", "LanesResponse", "HealthResponse", "RescanResponse", "RescanEvent", "ChatEvent", "BackendsResponse", "ChatResponse", "ApiError"],
+      "properties": {
+        "RootSummary": { "$ref": "#/$defs/RootSummary" },
+        "RootsResponse": { "$ref": "#/$defs/RootsResponse" },
+        "RootResponse": { "$ref": "#/$defs/RootResponse" },
+        "AbstentionsResponse": { "$ref": "#/$defs/AbstentionsResponse" },
+        "SymbolContextResponse": { "$ref": "#/$defs/SymbolContextResponse" },
+        "ActivityResponse": { "$ref": "#/$defs/ActivityResponse" },
+        "LanesResponse": { "$ref": "#/$defs/LanesResponse" },
+        "HealthResponse": { "$ref": "#/$defs/HealthResponse" },
+        "RescanResponse": { "$ref": "#/$defs/RescanResponse" },
+        "RescanEvent": { "$ref": "#/$defs/RescanEvent" },
+        "ChatEvent": { "$ref": "#/$defs/ChatEvent" },
+        "BackendsResponse": { "$ref": "#/$defs/BackendsResponse" },
+        "ChatResponse": { "$ref": "#/$defs/ChatResponse" },
+        "ApiError": { "$ref": "#/$defs/ApiError" }
+      }
+    }
+  },
+  "$defs": {
+    "Status": { "enum": ["healthy", "degraded", "quarantined", "legacy", "suspect", "superseded"] },
+    "NullableString": { "type": ["string", "null"] },
+    "PipelineVersion": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["gitDescribe", "bundleSha256", "artifactKind"],
+          "properties": { "gitDescribe": { "type": "string" }, "bundleSha256": { "type": "string" }, "artifactKind": { "type": "string" } }
+        }
+      ]
+    },
+    "BlockedTier": {
+      "type": "object", "additionalProperties": false, "required": ["capabilityId", "reason"],
+      "properties": { "capabilityId": { "type": "string" }, "reason": { "type": "string" } }
+    },
+    "LanguageCounts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["language", "evidenceTier", "files", "symbols", "references", "calls", "unknowns", "source"],
+      "properties": {
+        "language": { "type": "string" }, "evidenceTier": { "$ref": "#/$defs/NullableString" },
+        "files": { "type": "integer", "minimum": 0 }, "symbols": { "type": "integer", "minimum": 0 },
+        "references": { "type": "integer", "minimum": 0 }, "calls": { "type": "integer", "minimum": 0 },
+        "unknowns": { "type": "integer", "minimum": 0 }, "source": { "enum": ["manifest", "language_summary"] }
+      }
+    },
+    "RootSummary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "runRoot", "repoPath", "capturedAt", "sourceCommit", "sourceDirty", "citable", "active", "scanVerdict", "manifestSchemaVersion", "pipelineVersion", "statusPrimary", "statusFlags", "statusMessage", "blockedTiers", "supersession", "languages", "calls", "render", "coverage"],
+      "properties": {
+        "id": { "type": "string" }, "runRoot": { "type": "string" }, "repoPath": { "type": "string" },
+        "capturedAt": { "$ref": "#/$defs/NullableString" }, "sourceCommit": { "$ref": "#/$defs/NullableString" },
+        "sourceDirty": { "type": ["boolean", "null"] }, "citable": { "type": "boolean" }, "active": { "type": "boolean" },
+        "scanVerdict": { "$ref": "#/$defs/NullableString" }, "manifestSchemaVersion": { "$ref": "#/$defs/NullableString" },
+        "pipelineVersion": { "$ref": "#/$defs/PipelineVersion" }, "statusPrimary": { "$ref": "#/$defs/Status" },
+        "statusFlags": { "type": "array", "items": { "$ref": "#/$defs/Status" }, "minItems": 1, "uniqueItems": true },
+        "statusMessage": { "type": "string" }, "blockedTiers": { "type": "array", "items": { "$ref": "#/$defs/BlockedTier" } },
+        "supersession": {
+          "type": "object", "additionalProperties": false, "required": ["isSuperseded", "supersededBy", "at", "reason"],
+          "properties": { "isSuperseded": { "type": "boolean" }, "supersededBy": { "$ref": "#/$defs/NullableString" }, "at": { "$ref": "#/$defs/NullableString" }, "reason": { "$ref": "#/$defs/NullableString" } }
+        },
+        "languages": { "type": "array", "items": { "$ref": "#/$defs/LanguageCounts" } },
+        "calls": {
+          "type": "object", "additionalProperties": false, "required": ["provenEdges", "provenSites", "uniqueCallers", "uniqueCallees", "abstainedSites", "byReason"],
+          "properties": {
+            "provenEdges": { "type": "integer", "minimum": 0 }, "provenSites": { "type": "integer", "minimum": 0 },
+            "uniqueCallers": { "type": "integer", "minimum": 0 }, "uniqueCallees": { "type": "integer", "minimum": 0 },
+            "abstainedSites": { "type": "integer", "minimum": 0 },
+            "byReason": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+          }
+        },
+        "render": {
+          "type": "object", "additionalProperties": false, "required": ["fileTiles", "dataStars", "dataRays"],
+          "properties": { "fileTiles": { "type": "integer", "minimum": 0 }, "dataStars": { "type": "integer", "minimum": 0 }, "dataRays": { "type": "integer", "minimum": 0 } }
+        },
+        "coverage": {
+          "type": "object", "additionalProperties": false, "required": ["canPresentAsCompleteGraph"],
+          "properties": { "canPresentAsCompleteGraph": { "type": "boolean" } }
+        }
+      }
+    },
+    "Staleness": {
+      "type": "object", "additionalProperties": false,
+      "required": ["currentHead", "manifestHead", "aheadCount", "dirtyCount", "stale", "reason"],
+      "properties": {
+        "currentHead": { "$ref": "#/$defs/NullableString" }, "manifestHead": { "$ref": "#/$defs/NullableString" },
+        "aheadCount": { "type": ["integer", "null"], "minimum": 0 }, "dirtyCount": { "type": ["integer", "null"], "minimum": 0 },
+        "stale": { "type": "boolean" }, "reason": { "$ref": "#/$defs/NullableString" }
+      }
+    },
+    "RootsResponse": {
+      "type": "object", "additionalProperties": false, "required": ["schemaVersion", "roots", "activeRootId"],
+      "properties": { "schemaVersion": { "const": "akasha.ui.roots.v0.1" }, "roots": { "type": "array", "items": { "$ref": "#/$defs/RootSummary" } }, "activeRootId": { "$ref": "#/$defs/NullableString" } }
+    },
+    "RootResponse": {
+      "type": "object", "additionalProperties": false, "required": ["schemaVersion", "root", "staleness"],
+      "properties": { "schemaVersion": { "const": "akasha.ui.root.v0.1" }, "root": { "anyOf": [{ "$ref": "#/$defs/RootSummary" }, { "type": "null" }] }, "staleness": { "$ref": "#/$defs/Staleness" } }
+    },
+    "AbstentionsResponse": {
+      "type": "object", "additionalProperties": false, "required": ["schemaVersion", "rootId", "total", "byReason", "rows", "truncated"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.ui.abstentions.v0.1" }, "rootId": { "type": "string" }, "total": { "type": "integer", "minimum": 0 },
+        "byReason": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "rows": { "type": "array", "items": { "type": "object" } }, "truncated": { "type": "boolean" }
+      }
+    },
+    "ActivityResponse": {
+      "type": "object", "additionalProperties": false, "required": ["schemaVersion", "freshness", "journal", "rows"],
+      "properties": { "schemaVersion": { "const": "akasha.ui.activity.v0.1" }, "freshness": { "const": "event_stream" }, "journal": { "type": "string" }, "rows": { "type": "array", "items": { "type": "object" } } }
+    },
+    "SymbolContextResponse": {
+      "type": "object", "additionalProperties": false, "required": ["pack", "json"],
+      "properties": {
+        "pack": {
+          "type": "object", "required": ["schemaVersion", "profile", "target", "provenance", "coverage", "trustContract"],
+          "properties": { "schemaVersion": { "const": "akasha.context_pack.v0" }, "profile": { "type": "string" }, "target": { "type": "object" }, "provenance": { "type": "object" }, "coverage": { "type": "object" }, "trustContract": { "type": "object" } }
+        },
+        "json": { "type": "string" }
+      }
+    },
+    "LanesResponse": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "repo", "detectedLanguages", "gateBudgetMs", "contract", "lanes", "autoSelection", "canPresentAsCompleteGraph", "requestedAt", "cacheTtlMs"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.init_gates.v0" }, "repo": { "type": "string" }, "detectedLanguages": { "type": "array", "items": { "type": "string" } },
+        "gateBudgetMs": { "type": "integer", "minimum": 0 }, "contract": { "type": "string" }, "lanes": { "type": "array", "items": { "type": "object" } },
+        "autoSelection": { "type": "array", "items": { "type": "string" } }, "canPresentAsCompleteGraph": { "const": false }, "requestedAt": { "type": "string" }, "cacheTtlMs": { "const": 30000 }
+      }
+    },
+    "HealthResponse": {
+      "type": "object", "additionalProperties": false, "required": ["schemaVersion", "ok", "rootId", "diagnosis", "checks"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.ui.health.v0.1" }, "ok": { "type": "boolean" }, "rootId": { "$ref": "#/$defs/NullableString" },
+        "diagnosis": { "type": ["object", "null"] }, "checks": { "type": "object" }
+      }
+    },
+    "RescanResponse": {
+      "type": "object", "additionalProperties": false, "required": ["schemaVersion", "status", "eventUrl", "previousRootId"],
+      "properties": { "schemaVersion": { "const": "akasha.ui.rescan.v0.1" }, "status": { "enum": ["started", "already_running"] }, "eventUrl": { "const": "/api/rescan/events" }, "previousRootId": { "$ref": "#/$defs/NullableString" } }
+    },
+    "RescanEvent": {
+      "type": "object", "additionalProperties": false,
+      "required": ["seq", "type", "at", "stage", "event", "channel", "line", "code", "runRoot", "previousRootId", "error"],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 1 }, "type": { "enum": ["started", "progress", "completed", "failed"] }, "at": { "type": "string" },
+        "stage": { "$ref": "#/$defs/NullableString" }, "event": { "$ref": "#/$defs/NullableString" }, "channel": { "type": ["string", "null"] },
+        "line": { "$ref": "#/$defs/NullableString" }, "code": { "type": ["integer", "null"] }, "runRoot": { "$ref": "#/$defs/NullableString" },
+        "previousRootId": { "$ref": "#/$defs/NullableString" }, "error": { "$ref": "#/$defs/NullableString" }
+      }
+    },
+    "Citation": {
+      "anyOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind", "file", "line"], "properties": { "kind": { "const": "spanned" }, "file": { "type": "string" }, "line": { "type": "integer", "minimum": 1 } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "evidenceRefId"], "properties": { "kind": { "const": "evidence_ref_only" }, "evidenceRefId": { "type": "string" } } }
+      ]
+    },
+    "ChatEvent": {
+      "type": "object",
+      "required": ["seq", "type", "at"],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 1 }, "type": { "enum": ["started", "revived", "output", "completed", "idle_timeout", "error"] }, "at": { "type": "string" },
+        "backend": { "enum": ["codex", "claude"] }, "channel": { "enum": ["stdout", "stderr"] }, "text": { "type": "string" },
+        "code": { "type": ["integer", "null"] }, "usage": { "type": "object" }, "idleMs": { "type": "integer", "minimum": 1 }, "error": { "type": "string" },
+        "claims": { "type": "array", "items": { "$ref": "#/$defs/Citation" } }
+      }
+    },
+    "BackendsResponse": {
+      "type": "object", "additionalProperties": false, "required": ["schemaVersion", "backends"],
+      "properties": { "schemaVersion": { "const": "akasha.ui.backends.v0" }, "backends": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "onPath", "authenticated", "available", "detail"], "properties": { "id": { "enum": ["codex", "claude"] }, "onPath": { "type": "boolean" }, "authenticated": { "type": "boolean" }, "available": { "type": "boolean" }, "detail": { "type": "string" } } } } }
+    },
+    "ChatResponse": {
+      "type": "object", "additionalProperties": false, "required": ["schemaVersion", "threadId", "status", "eventUrl", "backend"],
+      "properties": { "schemaVersion": { "const": "akasha.ui.chat.v0.1" }, "threadId": { "type": "string" }, "status": { "enum": ["started", "revived", "busy"] }, "eventUrl": { "type": "string" }, "backend": { "enum": ["codex", "claude"] } }
+    },
+    "ApiError": {
+      "type": "object", "additionalProperties": false, "required": ["schemaVersion", "error", "message"],
+      "properties": { "schemaVersion": { "const": "akasha.ui.error.v0" }, "error": { "type": "string" }, "message": { "type": "string" } }
+    }
+  }
+}

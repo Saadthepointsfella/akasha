@@ -1,0 +1,191 @@
+{
+ "repository": "keras-team/keras",
+ "questions": [
+  {
+   "id": "keras-flow",
+   "type": "flow",
+   "question": "With the PyTorch backend, how does Keras keep float16 gradients from underflowing or overflowing when a model that uses the mixed_float16 dtype policy is compiled with default settings and trained with fit()? Follow it from compiling the model through one training step, including what happens when a gradient is infinite or NaN, and say how the loss scale starts and changes over time.",
+   "requiredFunctions": [
+    {
+     "name": "BaseTrainer.compile",
+     "file": "keras/src/trainers/trainer.py",
+     "line": 45
+    },
+    {
+     "name": "Trainer.train_step",
+     "file": "keras/src/backend/torch/trainer.py",
+     "line": 102
+    },
+    {
+     "name": "LossScaleOptimizer.scale_loss",
+     "file": "keras/src/optimizers/loss_scale_optimizer.py",
+     "line": 331
+    },
+    {
+     "name": "LossScaleOptimizer._common_apply",
+     "file": "keras/src/optimizers/loss_scale_optimizer.py",
+     "line": 257
+    },
+    {
+     "name": "LossScaleOptimizer._stateful_handle_finite_grads",
+     "file": "keras/src/optimizers/loss_scale_optimizer.py",
+     "line": 225
+    },
+    {
+     "name": "LossScaleOptimizer._stateful_handle_non_finite_grads",
+     "file": "keras/src/optimizers/loss_scale_optimizer.py",
+     "line": 250
+    }
+   ],
+   "requiredFacts": [
+    "compile() wraps the optimizer in a LossScaleOptimizer when auto_scale_loss is true, which is the default, and the model's dtype policy is mixed_float16.",
+    "The training step multiplies the loss by the current loss scale (2**15 at first) before the gradients are computed.",
+    "When all gradients are finite, they are divided by the loss scale and passed to the wrapped inner optimizer, which updates the weights.",
+    "When any gradient is infinite or NaN, the weight update is skipped and the loss scale is halved.",
+    "After dynamic_growth_steps (2000 by default) consecutive steps with finite gradients, the loss scale is doubled."
+   ]
+  },
+  {
+   "id": "keras-locate",
+   "type": "locate",
+   "question": "A functional model built with Input(shape=(1,)) accepts a batch of shape (batch_size,) without an error. Where does Keras reshape the input to fit, at what point of calling the model does that happen, and which rank differences does it fix or reject?",
+   "requiredFunctions": [
+    {
+     "name": "Functional._adjust_input_rank",
+     "file": "keras/src/models/functional.py",
+     "line": 333
+    },
+    {
+     "name": "Functional._standardize_inputs",
+     "file": "keras/src/models/functional.py",
+     "line": 369
+    },
+    {
+     "name": "Functional.call",
+     "file": "keras/src/models/functional.py",
+     "line": 213
+    }
+   ],
+   "requiredFacts": [
+    "The reshaping is done in Functional._adjust_input_rank, which Functional._standardize_inputs calls, at the start of Functional.call and before the layer graph is executed.",
+    "If the input has one dimension fewer than expected and the expected last dimension is 1, a trailing axis is added with expand_dims.",
+    "If the input has one dimension more than expected and its own last dimension is 1, that last axis is squeezed away.",
+    "Any other rank mismatch is rejected with a ValueError."
+   ]
+  },
+  {
+   "id": "keras-impact",
+   "type": "impact",
+   "question": "Suppose array_slicing.train_validation_split were changed to take the validation samples from the start of the arrays instead of the end. Which callers would behave differently, under what conditions, what would change in training, and which backend would not be affected?",
+   "requiredFunctions": [
+    {
+     "name": "train_validation_split",
+     "file": "keras/src/trainers/data_adapters/array_slicing.py",
+     "line": 506
+    },
+    {
+     "name": "Trainer.fit",
+     "file": "keras/src/backend/jax/trainer.py",
+     "line": 427
+    },
+    {
+     "name": "Trainer.fit",
+     "file": "keras/src/backend/tensorflow/trainer.py",
+     "line": 316
+    },
+    {
+     "name": "Trainer.fit",
+     "file": "keras/src/backend/torch/trainer.py",
+     "line": 337
+    },
+    {
+     "name": "Trainer.fit",
+     "file": "keras/src/backend/numpy/trainer.py",
+     "line": 147
+    }
+   ],
+   "requiredFacts": [
+    "The callers are the fit() methods of the JAX, TensorFlow and PyTorch trainers.",
+    "They call it only when validation_split is non-zero and validation_data is None, so a fit() call that passes validation_data is not affected.",
+    "The model would be validated on the first samples and trained on the remaining later ones.",
+    "The NumPy backend is not affected, because its fit() only raises NotImplementedError."
+   ]
+  },
+  {
+   "id": "keras-trace",
+   "type": "trace",
+   "question": "When Model.load_weights is called on a functional model with a .weights.h5 file, how does execution get to Layer.load_own_variables for one of the model's layers that does not override that method? Give each call in order.",
+   "requiredFunctions": [
+    {
+     "name": "Model.load_weights",
+     "file": "keras/src/models/model.py",
+     "line": 377
+    },
+    {
+     "name": "load_weights",
+     "file": "keras/src/saving/saving_api.py",
+     "line": 276
+    },
+    {
+     "name": "load_weights_only",
+     "file": "keras/src/saving/saving_lib.py",
+     "line": 610
+    },
+    {
+     "name": "_load_state",
+     "file": "keras/src/saving/saving_lib.py",
+     "line": 807
+    },
+    {
+     "name": "_load_container_state",
+     "file": "keras/src/saving/saving_lib.py",
+     "line": 977
+    },
+    {
+     "name": "Layer.load_own_variables",
+     "file": "keras/src/layers/layer.py",
+     "line": 1847
+    }
+   ],
+   "requiredFacts": [
+    "Model.load_weights calls load_weights in saving_api, which for a .weights.h5 file calls load_weights_only in saving_lib.",
+    "load_weights_only calls _load_state on the model.",
+    "_load_state walks the model's attributes, and because the model's layers are a list it hands them to _load_container_state, which calls _load_state again for each layer.",
+    "The _load_state call for the layer gets the layer's part of the weights store by its path and passes it to the layer's load_own_variables."
+   ]
+  },
+  {
+   "id": "keras-cause",
+   "type": "cause",
+   "question": "A user trains with ModelCheckpoint(\"best.keras\", monitor=\"loss\", mode=\"min\", save_best_only=True, save_freq=10) and 100 batches per epoch. The first checkpoint is written after batch 10, but at batch 20 of the first epoch training crashes with TypeError: 'NoneType' object is not callable. With save_freq=\"epoch\" the same setup works. Why?",
+   "requiredFunctions": [
+    {
+     "name": "ModelCheckpoint._should_save_model",
+     "file": "keras/src/callbacks/model_checkpoint.py",
+     "line": 255
+    },
+    {
+     "name": "ModelCheckpoint.on_epoch_end",
+     "file": "keras/src/callbacks/model_checkpoint.py",
+     "line": 230
+    },
+    {
+     "name": "ModelCheckpoint.on_train_batch_end",
+     "file": "keras/src/callbacks/model_checkpoint.py",
+     "line": 223
+    },
+    {
+     "name": "MonitorCallback._is_improvement",
+     "file": "keras/src/callbacks/monitor_callback.py",
+     "line": 101
+    }
+   ],
+   "requiredFacts": [
+    "The comparison function monitor_op starts as None, even when mode is given, and ModelCheckpoint sets it (through _set_monitor_op) only in on_epoch_end.",
+    "With an integer save_freq the save check happens in on_train_batch_end, so in the first epoch it is reached before monitor_op has been set.",
+    "The first save works because _is_improvement returns True without using monitor_op when there is no best value yet; that save records a best value, so the second check calls monitor_op, which is still None.",
+    "With save_freq=\"epoch\" the check happens inside on_epoch_end after monitor_op has been set, so it does not crash."
+   ]
+  }
+ ]
+}

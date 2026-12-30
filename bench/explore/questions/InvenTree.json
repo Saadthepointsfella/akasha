@@ -1,0 +1,88 @@
+{
+  "repository": "inventree/InvenTree",
+  "questions": [
+    {
+      "id": "InvenTree-flow",
+      "type": "flow",
+      "question": "When the quantity of a stock item is reduced, how does InvenTree get from that change to telling users that the part is running low? Include which parts are checked, how it picks who is told, and what stops the same message from going out again and again.",
+      "requiredFunctions": [
+        {"name": "after_save_stock_item", "file": "src/backend/InvenTree/stock/models.py", "line": 3798},
+        {"name": "notify_low_stock_if_required", "file": "src/backend/InvenTree/part/tasks.py", "line": 139},
+        {"name": "Part.is_part_low_on_stock", "file": "src/backend/InvenTree/part/models.py", "line": 2637},
+        {"name": "notify_low_stock", "file": "src/backend/InvenTree/part/tasks.py", "line": 34},
+        {"name": "Part.get_subscribers", "file": "src/backend/InvenTree/part/models.py", "line": 1633},
+        {"name": "trigger_notification", "file": "src/backend/InvenTree/common/notifications.py", "line": 99}
+      ],
+      "requiredFacts": [
+        "A signal handler that runs after a stock item is saved queues a background task that checks the stock level of its part.",
+        "That task checks the part and each of its ancestor parts, and queues a low stock message for each one whose total stock is below its minimum stock.",
+        "The recipients are the users subscribed to the part, limited to active users who have permission to view it.",
+        "Nothing is sent if the same kind of notification for the same part was already recorded within the last day."
+      ]
+    },
+    {
+      "id": "InvenTree-locate",
+      "type": "locate",
+      "question": "Several barcode plugins are installed and a user scans a barcode. Where is it decided in what order the plugins are asked and whose answer is returned, and what happens when one plugin answers with an error?",
+      "requiredFunctions": [
+        {"name": "get_barcode_plugins", "file": "src/backend/InvenTree/plugin/base/barcodes/api.py", "line": 36},
+        {"name": "BarcodeView.scan_barcode", "file": "src/backend/InvenTree/plugin/base/barcodes/api.py", "line": 163}
+      ],
+      "requiredFacts": [
+        "Plugins are asked in order of their BARCODE_PRIORITY value, highest first.",
+        "The first plugin that returns a non-empty result without an error wins, and no further plugins are asked.",
+        "An error result does not stop the search: later plugins are still asked, and the first error result is returned only if none of them succeeds."
+      ]
+    },
+    {
+      "id": "InvenTree-impact",
+      "type": "impact",
+      "question": "Suppose StockItem.allowed_expiry_filter stops matching stock that has no expiry date and keeps only stock whose expiry date is today or later. Which features change behavior, in what way, and under which settings?",
+      "requiredFunctions": [
+        {"name": "StockItem.allowed_expiry_filter", "file": "src/backend/InvenTree/stock/models.py", "line": 762},
+        {"name": "Build.auto_allocate_tracked_output", "file": "src/backend/InvenTree/build/models.py", "line": 1718},
+        {"name": "Build.auto_allocate_untracked_stock", "file": "src/backend/InvenTree/build/models.py", "line": 1840},
+        {"name": "SalesOrder.auto_allocate_stock", "file": "src/backend/InvenTree/order/models.py", "line": 1655}
+      ],
+      "requiredFacts": [
+        "Automatic stock allocation for build orders is affected, for both tracked outputs and untracked stock.",
+        "Automatic stock allocation for sales orders is affected.",
+        "Those allocations would skip every stock item that has no expiry date.",
+        "This happens only when stock expiry is enabled and the setting that allows expired stock for that use (builds or sales) is off, because otherwise the filter is empty."
+      ]
+    },
+    {
+      "id": "InvenTree-trace",
+      "type": "trace",
+      "question": "Trace the path from Part.schedule_pricing_update to PartPricing.update_assemblies. Which functions does it pass through, where does it move to the background worker, and under what condition is the last step reached?",
+      "requiredFunctions": [
+        {"name": "Part.schedule_pricing_update", "file": "src/backend/InvenTree/part/models.py", "line": 2270},
+        {"name": "PartPricing.schedule_for_update", "file": "src/backend/InvenTree/pricing/models.py", "line": 127},
+        {"name": "PartPricing._schedule_for_update", "file": "src/backend/InvenTree/pricing/models.py", "line": 151},
+        {"name": "update_part_pricing", "file": "src/backend/InvenTree/part/tasks.py", "line": 233},
+        {"name": "PartPricing.update_pricing", "file": "src/backend/InvenTree/pricing/models.py", "line": 228},
+        {"name": "PartPricing.update_assemblies", "file": "src/backend/InvenTree/pricing/models.py", "line": 288}
+      ],
+      "requiredFacts": [
+        "Part.schedule_pricing_update calls PartPricing.schedule_for_update, which calls _schedule_for_update.",
+        "_schedule_for_update hands the work to the background worker by offloading the update_part_pricing task.",
+        "update_part_pricing calls PartPricing.update_pricing.",
+        "update_pricing calls update_assemblies only when the overall minimum or maximum price has changed."
+      ]
+    },
+    {
+      "id": "InvenTree-cause",
+      "type": "cause",
+      "question": "An order has several priced lines and shows a total. After someone adds one more line priced in a currency that has no exchange rate, the order's total price becomes empty, even though the other lines are fine. Why?",
+      "requiredFunctions": [
+        {"name": "TotalPriceMixin.calculate_total_price", "file": "src/backend/InvenTree/order/models.py", "line": 198},
+        {"name": "TotalPriceMixin.update_total_price", "file": "src/backend/InvenTree/order/models.py", "line": 191}
+      ],
+      "requiredFacts": [
+        "The total is computed by converting the price of each line to the order's currency and adding them up.",
+        "When a conversion fails because the exchange rate is missing, the calculation returns None for the whole order instead of skipping that line.",
+        "That None is then stored as the order's total price."
+      ]
+    }
+  ]
+}

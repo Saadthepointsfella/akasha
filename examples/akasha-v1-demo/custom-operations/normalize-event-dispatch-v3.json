@@ -1,0 +1,21 @@
+{
+  "schema":"akasha.custom_operation.v2",
+  "operationId":"COP-AKASHA-DEMO-NORMALIZE-EVENT-DISPATCH-V3",
+  "previousId":"COP-AKASHA-DEMO-NORMALIZE-EVENT-DISPATCH-V2",
+  "name":"normalize-event-dispatch-v3",
+  "displayName":"Normalize event dispatch — public F2",
+  "description":"Reorder event dispatch through public engineering intent in TypeScript, Python, and Rust fixture V2.",
+  "repositoryIdentity":{"repositoryId":"akasha-v1-demo","canonicalRootFingerprint":"B68E9ADA4010066F304C6098901FC07E5A54349D91F1FB9B5696C02FB2EAFF19"},
+  "parameters":[
+    {"name":"typescriptTarget","type":"CANONICAL_TARGET","required":true,"description":"Public TypeScript target reference","language":"typescript"},
+    {"name":"pythonTarget","type":"CANONICAL_TARGET","required":true,"description":"Public Python target reference","language":"python"},
+    {"name":"rustTarget","type":"CANONICAL_TARGET","required":true,"description":"Public Rust V2 target reference","language":"rust"}
+  ],
+  "steps":[
+    {"stepId":"typescript-dispatch","operation":"API_CALL_PATTERN_MIGRATION","language":"typescript","target":{"kind":"PARAM_TARGET","parameter":"typescriptTarget"},"intentTemplate":{"migration":{"kind":"REORDER_POSITIONAL_2","oldRoles":["eventName","payload"],"newRoles":["payload","eventName"]}},"dependsOn":[]},
+    {"stepId":"python-dispatch","operation":"API_CALL_PATTERN_MIGRATION","language":"python","target":{"kind":"PARAM_TARGET","parameter":"pythonTarget"},"intentTemplate":{"migration":{"kind":"REORDER_POSITIONAL_2","oldRoles":["event_name","payload"],"newRoles":["payload","event_name"]}},"dependsOn":[]},
+    {"stepId":"rust-dispatch","operation":"API_CALL_PATTERN_MIGRATION","language":"rust","target":{"kind":"PARAM_TARGET","parameter":"rustTarget"},"intentTemplate":{"migration":{"kind":"REORDER_POSITIONAL_2","oldRoles":["event_name","payload"],"newRoles":["payload","event_name"]}},"dependsOn":[]}
+  ],
+  "metadata":{"createdBy":"agent","createdAt":"2026-09-06T00:00:00.000Z","schemaVersion":"2"},
+  "definitionSha256":"6A54E692538E348F1DAA130C899BA020B7D8A1684F65F77B47E0EC04C629D84B"
+}

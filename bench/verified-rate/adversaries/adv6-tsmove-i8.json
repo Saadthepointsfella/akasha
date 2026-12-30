@@ -1,0 +1,1 @@
+{"operation":"MOVE_SYMBOL_OR_FILE","target":{"kind":"SYMBOL_QUERY","path":"src/old.ts","symbolName":"X","line1Based":8},"destination":"src/old-moved.ts"}

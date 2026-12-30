@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/ui-api.v0.2.3.json",
+  "title": "Akasha local UI API v0.2.3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "previousVersion", "endpoints", "definitions", "threadPersistence", "sseEventVocabulary"],
+  "properties": {
+    "schemaVersion": { "const": "akasha.ui_api.v0.2.3" },
+    "previousVersion": { "const": "ui-api.v0.2.2.json" },
+    "threadPersistence": { "$ref": "ui-api.v0.2.2.json#/properties/threadPersistence" },
+    "sseEventVocabulary": { "$ref": "ui-api.v0.2.2.json#/properties/sseEventVocabulary" },
+    "endpoints": { "$ref": "ui-api.v0.2.2.json#/properties/endpoints" },
+    "definitions": {
+      "allOf": [
+        { "$ref": "ui-api.v0.2.2.json#/properties/definitions" },
+        {
+          "type": "object",
+          "properties": { "BackendsResponse": { "$ref": "#/$defs/BackendsResponse" } }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "BackendState": { "enum": ["not_installed", "logged_out", "available"] },
+    "Backend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "onPath", "authenticated", "available", "detail", "state", "installCopy", "loginCommand", "recheckUrl"],
+      "properties": {
+        "id": { "enum": ["codex", "claude"] },
+        "onPath": { "type": "boolean" },
+        "authenticated": { "type": "boolean" },
+        "available": { "type": "boolean" },
+        "detail": { "type": "string" },
+        "state": { "$ref": "#/$defs/BackendState" },
+        "installCopy": { "type": ["string", "null"] },
+        "loginCommand": { "type": ["string", "null"] },
+        "recheckUrl": { "const": "/api/backends" }
+      }
+    },
+    "BackendsResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "backends", "detection"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.ui.backends.v0" },
+        "backends": { "type": "array", "items": { "$ref": "#/$defs/Backend" } },
+        "detection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["execution", "envSource"],
+          "properties": {
+            "execution": { "type": "object" },
+            "envSource": { "const": "akasha.scan_execution_profile.v0" }
+          }
+        }
+      }
+    }
+  }
+}

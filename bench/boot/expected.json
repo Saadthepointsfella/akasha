@@ -1,0 +1,5 @@
+{
+  "schema": "akasha.bench.boot_expected.v1",
+  "rule": "repositories known to fail the boot corpus, with the reason; a failing repository not listed here fails the job, and a listed one that passes is reported for removal",
+  "knownFailures": {}
+}

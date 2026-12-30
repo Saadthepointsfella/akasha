@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "akasha.control_presence_evidence.v1",
+  "title": "Akasha Control Presence Evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evidenceId",
+    "family",
+    "kind",
+    "targetType",
+    "targetId",
+    "sourceAdapter",
+    "sourceArtifact",
+    "state",
+    "acceptance",
+    "safeLabel",
+    "reviewSeverity",
+    "caveat"
+  ],
+  "properties": {
+    "evidenceId": { "type": "string", "minLength": 1 },
+    "family": { "const": "control_presence" },
+    "kind": {
+      "enum": [
+        "policy_defined",
+        "rls_policy_defined",
+        "rls_enabled",
+        "policy_operation_coverage",
+        "trigger_defined",
+        "data_integrity_control_present",
+        "privileged_client_reference",
+        "normal_client_reference",
+        "unknown_client_reference",
+        "auth_check_reference",
+        "middleware_reference",
+        "webhook_signature_check_reference",
+        "input_validation_reference",
+        "secret_env_reference",
+        "unknown_control_reference"
+      ]
+    },
+    "targetType": {
+      "enum": ["file", "function", "data_object", "data_ray", "route", "unknown"]
+    },
+    "targetId": { "type": "string", "minLength": 1 },
+    "sourceAdapter": { "type": "string", "minLength": 1 },
+    "sourceArtifact": { "type": "string", "minLength": 1 },
+    "sourceLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "filePath": { "type": "string" },
+        "line": { "type": "integer", "minimum": 1 },
+        "column": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "state": { "enum": ["found", "not_found", "unknown", "ambiguous"] },
+    "acceptance": {
+      "enum": ["accepted", "candidate", "rejected", "ambiguous", "not_applicable"]
+    },
+    "operation": {
+      "enum": ["select", "insert", "update", "delete", "all", "unknown"]
+    },
+    "coverageBasis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactFamily", "coverageKnown", "canEmitNotFound", "reason"],
+      "properties": {
+        "artifactFamily": { "type": "string" },
+        "coverageKnown": { "type": "boolean" },
+        "canEmitNotFound": { "type": "boolean" },
+        "reason": { "type": "string" }
+      }
+    },
+    "safeLabel": { "type": "string", "minLength": 1 },
+    "reviewSeverity": { "enum": ["info", "review", "strong_review"] },
+    "caveat": { "type": "string", "minLength": 1 }
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "akasha.data_ray_client_provenance.v1",
+  "title": "Akasha DATA Ray Client Provenance v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generatedFromExistingAcceptedRays",
+    "claimSemantics",
+    "provenanceRows",
+    "counts",
+    "secretHandling",
+    "unknowns"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "akasha.data_ray_client_provenance.v1" },
+    "generatedFromExistingAcceptedRays": { "const": true },
+    "claimSemantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["notRuntimeLineage", "notSecurityVerdict", "notSafeEditGraph", "doesNotExposeSecretValues"],
+      "properties": {
+        "notRuntimeLineage": { "const": true },
+        "notSecurityVerdict": { "const": true },
+        "notSafeEditGraph": { "const": true },
+        "doesNotExposeSecretValues": { "const": true }
+      }
+    },
+    "provenanceRows": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/provenanceRow" }
+    },
+    "resolutionDebug": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repoSourceReadEnabled",
+        "boundedSourceReadPolicy",
+        "sourceFilesReadCount",
+        "sourceFilesRead",
+        "topReceivers",
+        "methodKinds",
+        "simpleIdentifierReceivers",
+        "memberExpressionReceivers",
+        "dynamicOrUnknownReceivers",
+        "topUnresolvedClientModuleImports"
+      ],
+      "properties": {
+        "repoSourceReadEnabled": { "type": "boolean" },
+        "boundedSourceReadPolicy": { "type": "string" },
+        "sourceFilesReadCount": { "type": "integer", "minimum": 0 },
+        "sourceFilesRead": { "type": "array", "items": { "type": "string" } },
+        "topReceivers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["receiver", "count"],
+            "properties": {
+              "receiver": { "type": "string" },
+              "count": { "type": "integer", "minimum": 0 },
+              "exampleSourceFile": { "type": "string" }
+            }
+          }
+        },
+        "methodKinds": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "simpleIdentifierReceivers": { "type": "integer", "minimum": 0 },
+        "memberExpressionReceivers": { "type": "integer", "minimum": 0 },
+        "dynamicOrUnknownReceivers": { "type": "integer", "minimum": 0 },
+        "topUnresolvedClientModuleImports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["specifier", "count"],
+            "properties": {
+              "specifier": { "type": "string" },
+              "count": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acceptedDataRaysInput",
+        "raysWithReceiverCaptured",
+        "raysWithReceiverSymbolResolved",
+        "raysLinkedToCreateClient",
+        "raysClassifiedNormal",
+        "raysClassifiedPrivileged",
+        "raysClassifiedMixed",
+        "raysClassifiedUnknown",
+        "raysWithPublicPrefixedPrivileged",
+        "literalKeysClassifiedInMemory"
+      ],
+      "properties": {
+        "acceptedDataRaysInput": { "type": "integer", "minimum": 0 },
+        "raysWithReceiverCaptured": { "type": "integer", "minimum": 0 },
+        "raysWithReceiverSymbolResolved": { "type": "integer", "minimum": 0 },
+        "raysLinkedToCreateClient": { "type": "integer", "minimum": 0 },
+        "raysClassifiedNormal": { "type": "integer", "minimum": 0 },
+        "raysClassifiedPrivileged": { "type": "integer", "minimum": 0 },
+        "raysClassifiedMixed": { "type": "integer", "minimum": 0 },
+        "raysClassifiedUnknown": { "type": "integer", "minimum": 0 },
+        "raysWithPublicPrefixedPrivileged": { "type": "integer", "minimum": 0 },
+        "literalKeysClassifiedInMemory": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "secretHandling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["secretValuesCaptured", "literalValuesPersisted", "jwtPayloadsPersisted"],
+      "properties": {
+        "secretValuesCaptured": { "const": false },
+        "literalValuesPersisted": { "const": false },
+        "jwtPayloadsPersisted": { "const": false }
+      }
+    },
+    "unknowns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["receiverUnresolved", "createClientUnresolved", "dynamicCredentialArgument", "ambiguousClientSymbol"],
+      "properties": {
+        "receiverUnresolved": { "type": "integer", "minimum": 0 },
+        "createClientUnresolved": { "type": "integer", "minimum": 0 },
+        "dynamicCredentialArgument": { "type": "integer", "minimum": 0 },
+        "ambiguousClientSymbol": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "provenanceRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataRayId",
+        "sourceFileId",
+        "sourceFilePath",
+        "targetDataObjectId",
+        "targetDataObjectName",
+        "detectorKind",
+        "receiver",
+        "clientPrivilege",
+        "classificationMethod",
+        "confidence",
+        "caveat"
+      ],
+      "properties": {
+        "dataRayId": { "type": "string" },
+        "sourceFileId": { "type": "string" },
+        "sourceFilePath": { "type": "string" },
+        "targetDataObjectId": { "type": "string" },
+        "targetDataObjectName": { "type": "string" },
+        "detectorKind": { "enum": ["supabase_from", "supabase_rpc", "supabase_storage_from", "unknown"] },
+        "callExpression": { "type": "string" },
+        "receiver": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["resolved", "resolutionKind"],
+          "properties": {
+            "text": { "type": "string" },
+            "symbolId": { "type": "string" },
+            "resolved": { "type": "boolean" },
+            "resolutionKind": { "enum": ["same_file", "imported_symbol", "alias", "wrapper", "unresolved", "ambiguous"] }
+          }
+        },
+        "clientConstruction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["resolved"],
+          "properties": {
+            "constructionId": { "type": "string" },
+            "filePath": { "type": "string" },
+            "line": { "type": "integer", "minimum": 1 },
+            "column": { "type": "integer", "minimum": 1 },
+            "callee": { "enum": ["createClient", "unknown"] },
+            "importedFrom": { "type": "string" },
+            "resolved": { "type": "boolean" }
+          }
+        },
+        "credentialArgument": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["argumentIndex", "expressionKind", "literalValuePersisted", "jwtPayloadPersisted"],
+          "properties": {
+            "argumentIndex": { "const": 1 },
+            "expressionKind": {
+              "enum": ["env_var", "identifier", "literal", "imported_symbol", "function_return", "property_access", "unknown"]
+            },
+            "identifier": { "type": "string" },
+            "publicEnvPrefix": { "type": "boolean" },
+            "literalClassifiedInMemory": { "type": "boolean" },
+            "literalValuePersisted": { "const": false },
+            "jwtPayloadPersisted": { "const": false }
+          }
+        },
+        "clientPrivilege": { "enum": ["normal", "privileged", "mixed", "unknown"] },
+        "classificationMethod": {
+          "enum": [
+            "new_key_prefix",
+            "legacy_jwt_role_claim",
+            "env_var_name",
+            "identifier_name",
+            "imported_symbol",
+            "bounded_symbol_propagation",
+            "unknown"
+          ]
+        },
+        "confidence": { "enum": ["direct", "bounded_propagation", "unknown", "ambiguous"] },
+        "caveat": { "type": "string" }
+      }
+    }
+  }
+}

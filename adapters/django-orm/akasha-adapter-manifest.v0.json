@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "akasha.adapter_manifest.v0",
+  "adapterId": "django-orm",
+  "displayName": "Django ORM Adapter",
+  "producerKind": "adapter_pipeline",
+  "rendererFrameworkAgnostic": true,
+  "status": "experimental",
+  "consumes": [
+    "python_source",
+    "django_model_definitions"
+  ],
+  "produces": [
+    "data_objects",
+    "data_attributes",
+    "code_data_references",
+    "data_rays",
+    "build_manifest"
+  ],
+  "claimSemantics": {
+    "partialExtraction": true,
+    "canPresentAsCompleteGraph": false,
+    "notRuntimeLineage": true,
+    "notSafeEditGraph": true,
+    "notSecurityVerdict": true
+  }
+}

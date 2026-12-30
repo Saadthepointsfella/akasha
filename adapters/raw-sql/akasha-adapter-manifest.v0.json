@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "akasha.adapter_manifest.v0",
+  "adapterId": "raw-sql",
+  "displayName": "Raw SQL Static Literal Adapter",
+  "status": "experimental_fixture_backed",
+  "shape": "string-keyed data access",
+  "languages": ["python", "typescript", "javascript"],
+  "targets": ["static SQL string literals"],
+  "supportedPatterns": [
+    "SELECT ... FROM table",
+    "INSERT INTO table ...",
+    "UPDATE table SET ...",
+    "DELETE FROM table ...",
+    "schema.table",
+    "simple quoted identifiers"
+  ],
+  "unknownPatterns": [
+    "dynamic SQL string concatenation",
+    "template interpolation affecting table identifiers",
+    "f-string table identifiers",
+    "ambiguous joins",
+    "ambiguous CTEs",
+    "unsupported SQL shape",
+    "unknown DATA target"
+  ],
+  "consumes": ["source fixture files", "adapter-local DATA object inventory"],
+  "produces": [
+    "raw_sql_references.ndjson",
+    "raw_sql_bridge.ndjson",
+    "render-pack/v1 fixture rows"
+  ],
+  "claimSemantics": {
+    "staticEvidenceOnly": true,
+    "notRuntimeLineage": true,
+    "notSafeEditGraph": true,
+    "notSecurityVerdict": true,
+    "notCompleteGraph": true
+  },
+  "rendererFrameworkAgnostic": true
+}

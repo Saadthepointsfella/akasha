@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/raw-recipe.v1.schema.json",
+  "title": "Akasha canonical raw byte recipe v1",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schemaVersion", "recipeId", "operation", "candidateId", "path",
+    "fileSha256", "encoding", "byteStart", "byteEnd",
+    "preimageBytesBase64", "preimageSha256",
+    "replacementBytesBase64", "replacementSha256",
+    "semanticEvidence", "sourceCoordinateEvidence", "rawRecipeSha256"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "akasha.raw_recipe.v1" },
+    "recipeId": { "type": "string", "minLength": 1 },
+    "operation": { "type": "string", "minLength": 1 },
+    "candidateId": { "type": "string", "minLength": 1 },
+    "path": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).*$" },
+    "fileSha256": { "$ref": "#/$defs/sha256" },
+    "encoding": { "enum": ["UTF-8", "UTF-8-BOM"] },
+    "byteStart": { "type": "integer", "minimum": 0 },
+    "byteEnd": { "type": "integer", "minimum": 0 },
+    "preimageBytesBase64": { "type": "string" },
+    "preimageSha256": { "$ref": "#/$defs/sha256" },
+    "replacementBytesBase64": { "type": "string" },
+    "replacementSha256": { "$ref": "#/$defs/sha256" },
+    "semanticEvidence": { "type": "array" },
+    "sourceCoordinateEvidence": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "PYTHON_CODEPOINT_OFFSET", "UTF8_BYTE_COLUMN",
+            "UTF16_LSP_LINE_COLUMN", "LINE_CODEPOINT_COLUMN",
+            "RAW_BYTE_RANGE", "NORMALIZED_TEXT_OFFSET"
+          ]
+        }
+      }
+    },
+    "preview": { "type": "object" },
+    "rawRecipeSha256": { "$ref": "#/$defs/sha256" }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9A-F]{64}$" }
+  }
+}

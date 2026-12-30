@@ -1,0 +1,12 @@
+{
+  "fixtureId": "RUST_F2_PUBLIC_FIXTURE_V2",
+  "schemaVersion": "akasha.public_fixture.v2",
+  "targetQuery": {"kind": "SYMBOL_QUERY", "path": "src/lib.rs", "symbolName": "emit"},
+  "migration": {
+    "kind": "REORDER_POSITIONAL_2",
+    "oldRoles": ["event_name", "payload"],
+    "newRoles": ["payload", "event_name"]
+  },
+  "historicalFixture": "akasha-v1-demo/rust/events.rs",
+  "erratum": "RC4_RUST_F2_LOGGER_DNT_ORACLE_INVALID"
+}

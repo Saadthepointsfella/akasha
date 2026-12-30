@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "akasha.adapter_manifest.v0",
+  "adapterId": "synthetic-neutral-fixture.v0",
+  "displayName": "Synthetic neutral fixture adapter",
+  "frameworkSpecificProducer": false,
+  "rendererFrameworkAgnostic": true,
+  "dataFamilies": [
+    "file_inventory",
+    "module_graph",
+    "data_object_inventory",
+    "code_data_references"
+  ],
+  "safeClaims": [
+    "Static evidence only.",
+    "Not runtime proof.",
+    "Not safe-edit proof.",
+    "Not a complete dependency graph.",
+    "Unknown means not determined from available accepted artifacts."
+  ],
+  "forbiddenClaims": [
+    "runtime lineage",
+    "safe edit",
+    "complete dependency graph",
+    "security verdict"
+  ]
+}

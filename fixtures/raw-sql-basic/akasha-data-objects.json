@@ -1,0 +1,23 @@
+[
+  {
+    "schema_name": "public",
+    "object_name": "users",
+    "qualified_name": "public.users",
+    "object_kind": "table",
+    "ray_eligible": true
+  },
+  {
+    "schema_name": "public",
+    "object_name": "orders",
+    "qualified_name": "public.orders",
+    "object_kind": "table",
+    "ray_eligible": true
+  },
+  {
+    "schema_name": "public",
+    "object_name": "audit_logs",
+    "qualified_name": "public.audit_logs",
+    "object_kind": "table",
+    "ray_eligible": true
+  }
+]

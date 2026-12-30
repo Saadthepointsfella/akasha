@@ -1,0 +1,197 @@
+{
+  "repository": "herdrdev/herdr",
+  "questions": [
+    {
+      "id": "herdr-flow",
+      "type": "flow",
+      "question": "After the herdr server restarts, a pane that was running a coding agent can pick up its old conversation. How does that work, from the saved session to the agent running in its pane again? Cover how the command to run is chosen, how two panes are kept from resuming the same conversation, what the start waits for, and how the command is finally run.",
+      "requiredFunctions": [
+        {
+          "name": "pane_restore_startup",
+          "file": "src/persist/restore.rs",
+          "line": 813
+        },
+        {
+          "name": "plan",
+          "file": "src/agent_resume.rs",
+          "line": 199
+        },
+        {
+          "name": "App.start_pending_agent_resumes",
+          "file": "src/app/agent_resume.rs",
+          "line": 48
+        },
+        {
+          "name": "App.start_pending_agent_resume",
+          "file": "src/app/agent_resume.rs",
+          "line": 226
+        },
+        {
+          "name": "App.sync_pending_agent_resume_deadline",
+          "file": "src/app/agent_resume.rs",
+          "line": 25
+        },
+        {
+          "name": "App.pending_agent_resume_candidates",
+          "file": "src/app/agent_resume.rs",
+          "line": 99
+        }
+      ],
+      "requiredFacts": [
+        "A resume command that was reported and saved for the pane is used first; otherwise the saved agent session is mapped to that agent's own resume command, such as claude --resume with the session id.",
+        "Each resume has a dedupe key that is put in a set during restore, and a later pane with a key already in the set gets no resume.",
+        "Restoring does not start the agent right away: the resume is stored as pending on the pane's terminal and started later, once the terminal area has a size and the host terminal's theme is known or the wait for it has run out.",
+        "The resume is run by starting the pane's normal shell and sending it the command followed by a carriage return, as if it had been typed."
+      ]
+    },
+    {
+      "id": "herdr-locate",
+      "type": "locate",
+      "question": "Herdr downloads updated agent detection rules in the background. Where is it decided whether a freshly downloaded rules file replaces the downloaded copy already on disk, and where is it decided which rules are used for an agent when there is a user's own override file, a downloaded copy and the built-in rules? Give the conditions for each decision.",
+      "requiredFunctions": [
+        {
+          "name": "process_agent_manifest",
+          "file": "src/detect/manifest_update.rs",
+          "line": 314
+        },
+        {
+          "name": "load_manifest_uncached",
+          "file": "src/detect/manifest.rs",
+          "line": 589
+        },
+        {
+          "name": "read_remote_manifest",
+          "file": "src/detect/manifest.rs",
+          "line": 744
+        }
+      ],
+      "requiredFacts": [
+        "A download replaces the copy on disk only if there is no valid copy yet or its version is higher; an older version, or the same version with different content, is rejected.",
+        "A user's override file that loads, compiles and matches the agent wins over both other sources, and a bad override is ignored.",
+        "Without a usable override the downloaded copy is used, unless it is older than the built-in rules or cannot be loaded or compiled, in which case the built-in rules are used."
+      ]
+    },
+    {
+      "id": "herdr-impact",
+      "type": "impact",
+      "question": "Suppose `run_worktree_command`, the function that runs a prepared git worktree command and returns git's error text, stops setting `LC_ALL=C`. For a user on Linux or macOS whose git prints its messages in another language, what changes in the server's error code and in the client's dialog when they remove a worktree that has uncommitted changes without force, what changes when they force-remove a checkout that git no longer lists as a worktree, and does creating worktrees still work, and why?",
+      "requiredFunctions": [
+        {
+          "name": "run_worktree_command",
+          "file": "src/worktree.rs",
+          "line": 324
+        },
+        {
+          "name": "is_dirty_worktree_remove_error",
+          "file": "src/worktree.rs",
+          "line": 194
+        },
+        {
+          "name": "is_not_working_tree_remove_error",
+          "file": "src/worktree.rs",
+          "line": 201
+        },
+        {
+          "name": "run_worktree_remove_command_with_recovery",
+          "file": "src/worktree.rs",
+          "line": 346
+        },
+        {
+          "name": "App.handle_api_worktree_remove_finished",
+          "file": "src/app/api/worktrees/deferred.rs",
+          "line": 521
+        },
+        {
+          "name": "ClientShellState.handle_worktree_endpoint_result",
+          "file": "src/client/shell/worktrees.rs",
+          "line": 368
+        }
+      ],
+      "requiredFacts": [
+        "Removing a dirty worktree without force is no longer recognised from git's English text, so the server answers with worktree_remove_failed and not dirty_worktree_requires_force.",
+        "The client then shows git's error in the remove dialog and does not switch the dialog to asking for a forced removal.",
+        "A forced removal of a checkout that git no longer lists fails, because the English 'is not a working tree' text is not matched and the cleanup of the leftover checkout is skipped.",
+        "Creating worktrees still works, because success is judged by git's exit status and not by its message text."
+      ]
+    },
+    {
+      "id": "herdr-trace",
+      "type": "trace",
+      "question": "Herdr detects from a pane's screen that an agent's state has changed and raises a StateChanged event. Trace the calls from `App::handle_internal_event_with_pane_updates` to `AppState::record_or_deliver_agent_notification`, in order. What is passed along that actually changes the terminal's state, and what can stop the last call from being made even though the effective state changed?",
+      "requiredFunctions": [
+        {
+          "name": "App.handle_internal_event_with_pane_updates",
+          "file": "src/app/api.rs",
+          "line": 89
+        },
+        {
+          "name": "AppState.handle_app_event",
+          "file": "src/app/actions.rs",
+          "line": 1392
+        },
+        {
+          "name": "AppState.update_terminal_state",
+          "file": "src/app/actions.rs",
+          "line": 1675
+        },
+        {
+          "name": "AppState.update_terminal_state_with_completion_policy",
+          "file": "src/app/actions.rs",
+          "line": 1682
+        },
+        {
+          "name": "AppState.apply_pane_state_change",
+          "file": "src/app/actions.rs",
+          "line": 1829
+        },
+        {
+          "name": "AppState.record_or_deliver_agent_notification",
+          "file": "src/app/actions.rs",
+          "line": 1862
+        }
+      ],
+      "requiredFacts": [
+        "The route is handle_internal_event_with_pane_updates, handle_app_event, update_terminal_state, update_terminal_state_with_completion_policy, apply_pane_state_change, then record_or_deliver_agent_notification.",
+        "handle_app_event passes a closure that calls set_detected_state_with_screen_signals_at on the terminal, and update_terminal_state_with_completion_policy runs that closure.",
+        "apply_pane_state_change skips the last call when completion is suppressed, which on this route happens when the new state is idle and finish_agent_process_acquisition returned true for the terminal."
+      ]
+    },
+    {
+      "id": "herdr-cause",
+      "type": "cause",
+      "question": "On Linux I set up a tab bar status command that prints its text and exits successfully right away, but it also starts a long-running helper with `&` that keeps the script's standard output open. The segment stays empty, the log says the command timed out, and the helper is gone afterwards. Why does it time out although the script finished, why is the printed text not shown, and what ends the helper?",
+      "requiredFunctions": [
+        {
+          "name": "run_status_command",
+          "file": "src/app/tab_bar_status.rs",
+          "line": 462
+        },
+        {
+          "name": "read_last_output_line",
+          "file": "src/app/tab_bar_status.rs",
+          "line": 349
+        },
+        {
+          "name": "spawn_status_command",
+          "file": "src/app/tab_bar_status.rs",
+          "line": 422
+        },
+        {
+          "name": "App.handle_tab_bar_command_finished",
+          "file": "src/app/tab_bar_status.rs",
+          "line": 182
+        },
+        {
+          "name": "StatusCommandGuard.terminate",
+          "file": "src/platform/unix_common.rs",
+          "line": 604
+        }
+      ],
+      "requiredFacts": [
+        "Herdr waits for both the command's exit and the end of its standard output, and the output only ends when every process holding the pipe closes it, so the helper keeps the wait going until the timeout.",
+        "On a timeout the result is an error and the text already read is thrown away, so the handler logs a warning and sets the segment to nothing.",
+        "After the command's run ends, herdr kills the command's whole process group, which includes the helper."
+      ]
+    }
+  ]
+}

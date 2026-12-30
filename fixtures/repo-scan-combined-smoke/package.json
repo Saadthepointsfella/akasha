@@ -1,0 +1,7 @@
+{
+  "name": "repo-scan-combined-smoke",
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "latest"
+  }
+}

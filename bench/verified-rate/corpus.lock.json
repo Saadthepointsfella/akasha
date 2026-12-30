@@ -1,0 +1,2705 @@
+{
+  "schema": "akasha.bench.corpus.v1",
+  "rule": "first 10 pool repos per language with a green baseline; 5 operations per repo from declarations with 3+ references, ordered by sha256; holdout = 3 per language by sha256(\"holdout:\"+name), topped up to a third",
+  "repos": [
+    {
+      "lang": "python",
+      "name": "cachetools",
+      "url": "https://github.com/tkem/cachetools",
+      "commit": "e1d6511a04d61a819c61691965b5bbdc7511418c",
+      "check": {
+        "cmd": "\"$BENCH_PY\" -m pytest -q -p no:cacheprovider",
+        "baselineMs": 1654
+      },
+      "eligibleSymbols": 83,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": ".github/copilot-bench.py",
+              "symbolName": "filled",
+              "line1Based": 41
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 1,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 1,
+                "expression": "None"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/cachetools/__init__.py",
+              "symbolName": "_TimedCache",
+              "line1Based": 441
+            },
+            "destination": "src/cachetools/__init___moved.py"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/cachetools/_decorator.py",
+              "symbolName": "cache_clear",
+              "line1Based": 232
+            },
+            "newName": "cache_clear_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/cachetools/__init__.py",
+              "symbolName": "popitem",
+              "line1Based": 210
+            },
+            "newName": "popitem_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/cachetools/__init__.py",
+              "symbolName": "get",
+              "line1Based": 511
+            },
+            "newName": "get_renamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "python",
+      "name": "itsdangerous",
+      "url": "https://github.com/pallets/itsdangerous",
+      "pip": [
+        "freezegun"
+      ],
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "check": {
+        "cmd": "\"$BENCH_PY\" -m pytest -q -p no:cacheprovider",
+        "baselineMs": 1570
+      },
+      "eligibleSymbols": 55,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/itsdangerous/encoding.py",
+              "symbolName": "base64_encode",
+              "line1Based": 20
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 1,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 1,
+                "expression": "None"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/itsdangerous/encoding.py",
+              "symbolName": "int_to_bytes",
+              "line1Based": 49
+            },
+            "destination": "src/itsdangerous/encoding_moved.py"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/itsdangerous/timed.py",
+              "symbolName": "TimedSerializer",
+              "line1Based": 170
+            },
+            "newName": "TimedSerializerRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/itsdangerous/serializer.py",
+              "symbolName": "make_signer",
+              "line1Based": 278
+            },
+            "newName": "make_signer_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/itsdangerous/timed.py",
+              "symbolName": "iter_unsigners",
+              "line1Based": 177
+            },
+            "newName": "iter_unsigners_renamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "python",
+      "name": "markupsafe",
+      "url": "https://github.com/pallets/markupsafe",
+      "commit": "4e111271b1494995708a9e878a10829b5e10c7ba",
+      "check": {
+        "cmd": "\"$BENCH_PY\" -m pytest -q -p no:cacheprovider",
+        "baselineMs": 803
+      },
+      "eligibleSymbols": 14,
+      "ops": [
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/markupsafe/__init__.py",
+              "symbolName": "_MarkupEscapeHelper",
+              "line1Based": 367
+            },
+            "destination": "src/markupsafe/__init___moved.py"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/markupsafe/__init__.py",
+              "symbolName": "unescape",
+              "line1Based": 188
+            },
+            "newName": "unescape_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/markupsafe/__init__.py",
+              "symbolName": "Markup",
+              "line1Based": 84
+            },
+            "newName": "MarkupRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/markupsafe/__init__.py",
+              "symbolName": "escape",
+              "line1Based": 241
+            },
+            "newName": "escape_renamed"
+          }
+        },
+        {
+          "id": "rename4",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/markupsafe/__init__.py",
+              "symbolName": "_TPEscape",
+              "line1Based": 20
+            },
+            "newName": "_TPEscape_renamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "python",
+      "name": "more-itertools",
+      "url": "https://github.com/more-itertools/more-itertools",
+      "commit": "73b4b905e7f8333c5bb3247a3a7dd48a0a3c3a03",
+      "check": {
+        "cmd": "\"$BENCH_PY\" -m pytest -q -p no:cacheprovider",
+        "baselineMs": 17175
+      },
+      "eligibleSymbols": 157,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "more_itertools/more.py",
+              "symbolName": "longest_common_prefix",
+              "line1Based": 2615
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 1,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 1,
+                "expression": "None"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "more_itertools/more.py",
+              "symbolName": "locate",
+              "line1Based": 2562
+            },
+            "destination": "more_itertools/more_moved.py"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "more_itertools/more.py",
+              "symbolName": "partitions",
+              "line1Based": 3531
+            },
+            "newName": "partitions_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "more_itertools/more.py",
+              "symbolName": "divide",
+              "line1Based": 2083
+            },
+            "newName": "divide_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "more_itertools/recipes.py",
+              "symbolName": "prepend",
+              "line1Based": 695
+            },
+            "newName": "prepend_renamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "python",
+      "name": "toolz",
+      "url": "https://github.com/pytoolz/toolz",
+      "commit": "451af60dec590a6010e2babdbf391ea8f815122f",
+      "check": {
+        "cmd": "\"$BENCH_PY\" -m pytest -q -p no:cacheprovider",
+        "baselineMs": 1818
+      },
+      "eligibleSymbols": 97,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "toolz/itertoolz.py",
+              "symbolName": "take_nth",
+              "line1Based": 354
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 2,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 2,
+                "expression": "None"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "toolz/itertoolz.py",
+              "symbolName": "_merge_sorted_binary",
+              "line1Based": 135
+            },
+            "destination": "toolz/itertoolz_moved.py"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "toolz/itertoolz.py",
+              "symbolName": "accumulate",
+              "line1Based": 30
+            },
+            "newName": "accumulate_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "toolz/itertoolz.py",
+              "symbolName": "first",
+              "line1Based": 363
+            },
+            "newName": "first_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "toolz/functoolz.py",
+              "symbolName": "flip",
+              "line1Based": 800
+            },
+            "newName": "flip_renamed"
+          }
+        }
+      ],
+      "split": "holdout"
+    },
+    {
+      "lang": "python",
+      "name": "tabulate",
+      "url": "https://github.com/astanin/python-tabulate",
+      "commit": "268615a5c27dc40e5c22454c07b44d5c50410da0",
+      "check": {
+        "cmd": "\"$BENCH_PY\" -m pytest -q -p no:cacheprovider",
+        "baselineMs": 3746
+      },
+      "eligibleSymbols": 30,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "tabulate/__init__.py",
+              "symbolName": "_reinsert_separating_lines",
+              "line1Based": 1394
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 2,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 2,
+                "expression": "None"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "tabulate/__init__.py",
+              "symbolName": "_append_line",
+              "line1Based": 2594
+            },
+            "destination": "tabulate/__init___moved.py"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "tabulate/__init__.py",
+              "symbolName": "_column_type",
+              "line1Based": 1276
+            },
+            "newName": "_column_type_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "tabulate/__init__.py",
+              "symbolName": "_visible_width",
+              "line1Based": 1097
+            },
+            "newName": "_visible_width_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "tabulate/__init__.py",
+              "symbolName": "tabulate",
+              "line1Based": 1696
+            },
+            "newName": "tabulate_renamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "python",
+      "name": "pluggy",
+      "url": "https://github.com/pytest-dev/pluggy",
+      "commit": "38e558f33f11065c7437d4cf420e675cd1b62660",
+      "check": {
+        "cmd": "\"$BENCH_PY\" -m pytest -q -p no:cacheprovider",
+        "baselineMs": 1256
+      },
+      "eligibleSymbols": 66,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/pluggy/_manager.py",
+              "symbolName": "_formatdef",
+              "line1Based": 671
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 1,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 1,
+                "expression": "None"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/pluggy/_result.py",
+              "symbolName": "HookCallError",
+              "line1Based": 20
+            },
+            "destination": "src/pluggy/_result_moved.py"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/pluggy/_result.py",
+              "symbolName": "excinfo",
+              "line1Based": 43
+            },
+            "newName": "excinfo_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/pluggy/_manager.py",
+              "symbolName": "get_plugins",
+              "line1Based": 407
+            },
+            "newName": "get_plugins_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/pluggy/_manager.py",
+              "symbolName": "get_hookcallers",
+              "line1Based": 573
+            },
+            "newName": "get_hookcallers_renamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "python",
+      "name": "tomli",
+      "url": "https://github.com/hukkin/tomli",
+      "commit": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f",
+      "check": {
+        "cmd": "\"$BENCH_PY\" -m pytest -q -p no:cacheprovider",
+        "baselineMs": 5415
+      },
+      "eligibleSymbols": 16,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/tomli/_parser.py",
+              "symbolName": "skip_chars",
+              "line1Based": 333
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 3,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 3,
+                "expression": "None"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/tomli/_parser.py",
+              "symbolName": "DEPRECATED_DEFAULT",
+              "line1Based": 86
+            },
+            "destination": "src/tomli/_parser_moved.py"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/tomli/_parser.py",
+              "symbolName": "is_",
+              "line1Based": 275
+            },
+            "newName": "is__renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/tomli/_parser.py",
+              "symbolName": "parse_key",
+              "line1Based": 478
+            },
+            "newName": "parse_key_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/tomli/_parser.py",
+              "symbolName": "load",
+              "line1Based": 152
+            },
+            "newName": "load_renamed"
+          }
+        }
+      ],
+      "split": "holdout"
+    },
+    {
+      "lang": "python",
+      "name": "schema",
+      "url": "https://github.com/keleshev/schema",
+      "commit": "310a1239b62f500284ce3bd91b7dabf70467f23e",
+      "check": {
+        "cmd": "\"$BENCH_PY\" -m pytest -q -p no:cacheprovider",
+        "baselineMs": 2767
+      },
+      "eligibleSymbols": 33,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "schema/__init__.py",
+              "symbolName": "_priority",
+              "line1Based": 334
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 1,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 1,
+                "expression": "None"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "schema/__init__.py",
+              "symbolName": "Literal",
+              "line1Based": 945
+            },
+            "destination": "schema/__init___moved.py"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "schema/__init__.py",
+              "symbolName": "description",
+              "line1Based": 392
+            },
+            "newName": "description_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "schema/__init__.py",
+              "symbolName": "validate",
+              "line1Based": 315
+            },
+            "newName": "validate_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "schema/__init__.py",
+              "symbolName": "args",
+              "line1Based": 148
+            },
+            "newName": "args_renamed"
+          }
+        }
+      ],
+      "split": "holdout"
+    },
+    {
+      "lang": "python",
+      "name": "parse",
+      "url": "https://github.com/r1chardj0n3s/parse",
+      "commit": "490e86cd149d4893e21c5b8f5877adb4acf0797e",
+      "check": {
+        "cmd": "\"$BENCH_PY\" -m pytest -q -p no:cacheprovider",
+        "baselineMs": 2717
+      },
+      "eligibleSymbols": 22,
+      "ops": [
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "parse/__init__.py",
+              "symbolName": "convert_first",
+              "line1Based": 101
+            },
+            "destination": "parse/__init___moved.py"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "parse/__init__.py",
+              "symbolName": "search",
+              "line1Based": 526
+            },
+            "newName": "search_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "parse/__init__.py",
+              "symbolName": "Match",
+              "line1Based": 936
+            },
+            "newName": "MatchRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "parse/__init__.py",
+              "symbolName": "int_convert",
+              "line1Based": 51
+            },
+            "newName": "int_convert_renamed"
+          }
+        },
+        {
+          "id": "rename4",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "parse/__init__.py",
+              "symbolName": "Result",
+              "line1Based": 908
+            },
+            "newName": "ResultRenamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "typescript",
+      "name": "ufo",
+      "url": "https://github.com/unjs/ufo",
+      "check": {
+        "cmd": "npx tsc --noEmit && npx vitest run --typecheck && npx unbuild",
+        "baselineMs": 16158
+      },
+      "commit": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+      "eligibleSymbols": 41,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/utils.ts",
+              "symbolName": "normalizeURL",
+              "line1Based": 597
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 1,
+              "parameter": {
+                "name": "extraArg",
+                "declaration": "extraArg: number"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 1,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/parse.ts",
+              "symbolName": "parseHost",
+              "line1Based": 157
+            },
+            "destination": "src/parse-moved.ts"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/utils.ts",
+              "symbolName": "hasTrailingSlash",
+              "line1Based": 127
+            },
+            "newName": "hasTrailingSlashRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/utils.ts",
+              "symbolName": "withProtocol",
+              "line1Based": 567
+            },
+            "newName": "withProtocolRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/encoding.ts",
+              "symbolName": "PLUS_RE",
+              "line1Based": 11
+            },
+            "newName": "PLUS_RE_RENAMED"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "typescript",
+      "name": "zustand",
+      "url": "https://github.com/pmndrs/zustand",
+      "check": {
+        "cmd": "pnpm run test:types && pnpm run test:spec && pnpm run build",
+        "baselineMs": 39057
+      },
+      "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+      "eligibleSymbols": 49,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/middleware/devtools.ts",
+              "symbolName": "shouldDispatchFromDevtools",
+              "line1Based": 33
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 1,
+              "parameter": {
+                "name": "extraArg",
+                "declaration": "extraArg: number"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 1,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/react.ts",
+              "symbolName": "useStore",
+              "line1Based": 17
+            },
+            "destination": "src/react-moved.ts"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/middleware/combine.ts",
+              "symbolName": "Write",
+              "line1Based": 3
+            },
+            "newName": "WriteRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/middleware/devtools.ts",
+              "symbolName": "Action",
+              "line1Based": 61
+            },
+            "newName": "ActionRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/middleware/devtools.ts",
+              "symbolName": "getTrackedConnectionState",
+              "line1Based": 166
+            },
+            "newName": "getTrackedConnectionStateRenamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "typescript",
+      "name": "defu",
+      "url": "https://github.com/unjs/defu",
+      "commit": "82632b66f5914e9946edce300e10633a3d5c0cb7",
+      "check": {
+        "cmd": "npx tsc --noEmit -p tsconfig.json && npx vitest run && pnpm run build",
+        "baselineMs": 18684
+      },
+      "eligibleSymbols": 14,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/_utils.ts",
+              "symbolName": "isPlainObject",
+              "line1Based": 3
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 1,
+              "parameter": {
+                "name": "extraArg",
+                "declaration": "extraArg: number"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 1,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/defu.ts",
+              "symbolName": "_defu",
+              "line1Based": 5
+            },
+            "destination": "src/defu-moved.ts"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/defu.ts",
+              "symbolName": "defuFn",
+              "line1Based": 56
+            },
+            "newName": "defuFnRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/defu.ts",
+              "symbolName": "defu",
+              "line1Based": 52
+            },
+            "newName": "defuRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/types.ts",
+              "symbolName": "Merger",
+              "line1Based": 4
+            },
+            "newName": "MergerRenamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "typescript",
+      "name": "pathe",
+      "url": "https://github.com/unjs/pathe",
+      "commit": "bc7477a01f0bd60ada017add8142c9f9d69ccdc5",
+      "check": {
+        "cmd": "npx tsc --noEmit -p tsconfig.json && npx vitest run && pnpm run build",
+        "baselineMs": 19708
+      },
+      "eligibleSymbols": 41,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/_glob.ts",
+              "symbolName": "regex",
+              "line1Based": 177
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 1,
+              "parameter": {
+                "name": "extraArg",
+                "declaration": "extraArg: number"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 1,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/_glob.ts",
+              "symbolName": "slash",
+              "line1Based": 178
+            },
+            "destination": "src/_glob-moved.ts"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/_path.ts",
+              "symbolName": "join",
+              "line1Based": 66
+            },
+            "newName": "joinRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/_path.ts",
+              "symbolName": "parse",
+              "line1Based": 287
+            },
+            "newName": "parseRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/utils.ts",
+              "symbolName": "hasTrailingSlash",
+              "line1Based": 131
+            },
+            "newName": "hasTrailingSlashRenamed"
+          }
+        }
+      ],
+      "split": "holdout"
+    },
+    {
+      "lang": "typescript",
+      "name": "scule",
+      "url": "https://github.com/unjs/scule",
+      "commit": "5bc68048caad7c0e7de35842c83a510e8e1a7c4f",
+      "check": {
+        "cmd": "npx tsc --noEmit -p tsconfig.json && npx vitest run && pnpm run build",
+        "baselineMs": 9969
+      },
+      "eligibleSymbols": 31,
+      "ops": [
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/index.ts",
+              "symbolName": "kebabCase",
+              "line1Based": 126
+            },
+            "destination": "src/index-moved.ts"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/index.ts",
+              "symbolName": "trainCase",
+              "line1Based": 157
+            },
+            "newName": "trainCaseRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/types.ts",
+              "symbolName": "LastOfArray",
+              "line1Based": 37
+            },
+            "newName": "LastOfArrayRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/types.ts",
+              "symbolName": "FlatCase",
+              "line1Based": 164
+            },
+            "newName": "FlatCaseRenamed"
+          }
+        },
+        {
+          "id": "rename4",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/index.ts",
+              "symbolName": "pascalCase",
+              "line1Based": 92
+            },
+            "newName": "pascalCaseRenamed"
+          }
+        }
+      ],
+      "split": "holdout"
+    },
+    {
+      "lang": "typescript",
+      "name": "hookable",
+      "url": "https://github.com/unjs/hookable",
+      "commit": "6815e4fed0411f3e2f91a31bdb107d8aeac0a266",
+      "check": {
+        "cmd": "npx tsc --noEmit -p tsconfig.json && npx vitest run && pnpm run build",
+        "baselineMs": 10044
+      },
+      "eligibleSymbols": 31,
+      "ops": [
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/hookable.ts",
+              "symbolName": "createHooks",
+              "line1Based": 255
+            },
+            "destination": "src/hookable-moved.ts"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/hookable.ts",
+              "symbolName": "beforeEach",
+              "line1Based": 228
+            },
+            "newName": "beforeEachRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/utils.ts",
+              "symbolName": "callHooks",
+              "line1Based": 74
+            },
+            "newName": "callHooksRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/utils.ts",
+              "symbolName": "mergeHooks",
+              "line1Based": 22
+            },
+            "newName": "mergeHooksRenamed"
+          }
+        },
+        {
+          "id": "rename4",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/types.ts",
+              "symbolName": "KnownKeys",
+              "line1Based": 12
+            },
+            "newName": "KnownKeysRenamed"
+          }
+        }
+      ],
+      "split": "holdout"
+    },
+    {
+      "lang": "typescript",
+      "name": "neverthrow",
+      "url": "https://github.com/supermacro/neverthrow",
+      "commit": "5ef3a018bda74fb960e44b68fc3672635ee8037d",
+      "check": {
+        "cmd": "npx tsc --noEmit -p tsconfig.json && npx vitest run && npm run build",
+        "baselineMs": 15179
+      },
+      "eligibleSymbols": 122,
+      "ops": [
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/result.ts",
+              "symbolName": "err",
+              "line1Based": 70
+            },
+            "destination": "src/result-moved.ts"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/_internals/utils.ts",
+              "symbolName": "ExtractErrTypes",
+              "line1Based": 15
+            },
+            "newName": "ExtractErrTypesRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/result.ts",
+              "symbolName": "CombineResults",
+              "line1Based": 712
+            },
+            "newName": "CombineResultsRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/result.ts",
+              "symbolName": "andThen",
+              "line1Based": 332
+            },
+            "newName": "andThenRenamed"
+          }
+        },
+        {
+          "id": "rename4",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/result.ts",
+              "symbolName": "Result",
+              "line1Based": 62
+            },
+            "newName": "ResultRenamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "typescript",
+      "name": "citty",
+      "url": "https://github.com/unjs/citty",
+      "commit": "3e342fe7b3f67575faf51df8361d502be6fe32e8",
+      "check": {
+        "cmd": "npx tsc --noEmit -p tsconfig.json && npx vitest run && pnpm run build",
+        "baselineMs": 9164
+      },
+      "eligibleSymbols": 38,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/plugin.ts",
+              "symbolName": "defineCittyPlugin",
+              "line1Based": 4
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 1,
+              "parameter": {
+                "name": "extraArg",
+                "declaration": "extraArg: number"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 1,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/_utils.ts",
+              "symbolName": "toArray",
+              "line1Based": 3
+            },
+            "destination": "src/_utils-moved.ts"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/_utils.ts",
+              "symbolName": "CLIError",
+              "line1Based": 28
+            },
+            "newName": "CLIErrorRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/command.ts",
+              "symbolName": "defineCommand",
+              "line1Based": 8
+            },
+            "newName": "defineCommandRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/types.ts",
+              "symbolName": "Resolvable",
+              "line1Based": 129
+            },
+            "newName": "ResolvableRenamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "typescript",
+      "name": "ts-pattern",
+      "url": "https://github.com/gvergnaud/ts-pattern",
+      "commit": "05e20b6698228090ed3d86039db75a81eca2a673",
+      "check": {
+        "cmd": "npx tsc --noEmit -p tsconfig.json && npx jest && npm run build",
+        "baselineMs": 44382
+      },
+      "eligibleSymbols": 186,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/internals/helpers.ts",
+              "symbolName": "isObject",
+              "line1Based": 12
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 1,
+              "parameter": {
+                "name": "extraArg",
+                "declaration": "extraArg: number"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 1,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/patterns.ts",
+              "symbolName": "record",
+              "line1Based": 442
+            },
+            "destination": "src/patterns-moved.ts"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/types/Pattern.ts",
+              "symbolName": "Pattern",
+              "line1Based": 160
+            },
+            "newName": "PatternRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/patterns.ts",
+              "symbolName": "boolean",
+              "line1Based": 1216
+            },
+            "newName": "booleanRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/types/helpers.ts",
+              "symbolName": "MergeUnion",
+              "line1Based": 207
+            },
+            "newName": "MergeUnionRenamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "typescript",
+      "name": "superjson",
+      "url": "https://github.com/flightcontrolhq/superjson",
+      "commit": "84d65e855e723f230d496e993611415d383ae9ab",
+      "check": {
+        "cmd": "npx tsc --noEmit -p tsconfig.json && npx vitest run && npm run build",
+        "baselineMs": 9923
+      },
+      "eligibleSymbols": 95,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/date.ts",
+              "symbolName": "digits",
+              "line1Based": 29
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 3,
+              "parameter": {
+                "name": "extraArg",
+                "declaration": "extraArg: number"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 3,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/is.ts",
+              "symbolName": "isMap",
+              "line1Based": 34
+            },
+            "destination": "src/is-moved.ts"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/plainer.ts",
+              "symbolName": "Annotations",
+              "line1Based": 274
+            },
+            "newName": "AnnotationsRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/is.ts",
+              "symbolName": "TypedArrayConstructor",
+              "line1Based": 84
+            },
+            "newName": "TypedArrayConstructorRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/plainer.ts",
+              "symbolName": "MinimisedTree",
+              "line1Based": 27
+            },
+            "newName": "MinimisedTreeRenamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "rust",
+      "name": "itoa",
+      "url": "https://github.com/dtolnay/itoa",
+      "commit": "9339ca99a43c550b5ee36e2afe524d1c90413461",
+      "check": {
+        "cmd": "cargo check --all-targets --offline && cargo test --offline",
+        "baselineMs": 36835
+      },
+      "eligibleSymbols": 9,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "divmod100",
+              "line1Based": 231
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 1,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg: u8"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 1,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "Buffer",
+              "line1Based": 72
+            },
+            "destination": "src/lib_moved.rs"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "Integer",
+              "line1Based": 119
+            },
+            "newName": "IntegerRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "Sealed",
+              "line1Based": 128
+            },
+            "newName": "SealedRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "DECIMAL_PAIRS",
+              "line1Based": 222
+            },
+            "newName": "DECIMAL_PAIRS_RENAMED"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "rust",
+      "name": "byteorder",
+      "url": "https://github.com/BurntSushi/byteorder",
+      "commit": "26fab7072f690578170fec7dc1563d8a7b0e15a6",
+      "check": {
+        "cmd": "cargo check --lib --tests --offline && cargo test --offline",
+        "baselineMs": 29791
+      },
+      "eligibleSymbols": 10,
+      "ops": [
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/io.rs",
+              "symbolName": "WriteBytesExt",
+              "line1Based": 1073
+            },
+            "destination": "src/io_moved.rs"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "BigEndian",
+              "line1Based": 1780
+            },
+            "newName": "BigEndianRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/io.rs",
+              "symbolName": "slice_to_u8_mut",
+              "line1Based": 1587
+            },
+            "newName": "slice_to_u8_mut_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "Sealed",
+              "line1Based": 124
+            },
+            "newName": "SealedRenamed"
+          }
+        },
+        {
+          "id": "rename4",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "NativeEndian",
+              "line1Based": 1869
+            },
+            "newName": "NativeEndianRenamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "rust",
+      "name": "semver",
+      "url": "https://github.com/dtolnay/semver",
+      "commit": "280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe",
+      "check": {
+        "cmd": "cargo check --all-targets --offline && cargo test --offline",
+        "baselineMs": 38191
+      },
+      "eligibleSymbols": 43,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/parse.rs",
+              "symbolName": "comparator",
+              "line1Based": 287
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 1,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg: u8"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 1,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/identifier.rs",
+              "symbolName": "decode_len",
+              "line1Based": 356
+            },
+            "destination": "src/identifier_moved.rs"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/identifier.rs",
+              "symbolName": "new_unchecked",
+              "line1Based": 104
+            },
+            "newName": "new_unchecked_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "matches",
+              "line1Based": 530
+            },
+            "newName": "matches_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/identifier.rs",
+              "symbolName": "is_empty",
+              "line1Based": 167
+            },
+            "newName": "is_empty_renamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "rust",
+      "name": "either",
+      "url": "https://github.com/rayon-rs/either",
+      "commit": "1e4326df5972eb4a0ced66cb3b67fa0c5aca8493",
+      "check": {
+        "cmd": "cargo check --all-targets --offline && cargo test --offline",
+        "baselineMs": 12502
+      },
+      "eligibleSymbols": 15,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "iter",
+              "line1Based": 1787
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 0,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg: u8"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 0,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "error",
+              "line1Based": 1858
+            },
+            "destination": "src/lib_moved.rs"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "map",
+              "line1Based": 1384
+            },
+            "newName": "map_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/iterator.rs",
+              "symbolName": "IterEither",
+              "line1Based": 19
+            },
+            "newName": "IterEitherRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "as_ref",
+              "line1Based": 407
+            },
+            "newName": "as_ref_renamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "rust",
+      "name": "scopeguard",
+      "url": "https://github.com/bluss/scopeguard",
+      "commit": "bb988222848d39b0b9037b29da3a3a1eb05ebf4b",
+      "check": {
+        "cmd": "cargo check --all-targets --offline && cargo test --offline",
+        "baselineMs": 1842
+      },
+      "eligibleSymbols": 5,
+      "ops": [
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "Always",
+              "line1Based": 213
+            },
+            "destination": "src/lib_moved.rs"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "ScopeGuard",
+              "line1Based": 304
+            },
+            "newName": "ScopeGuardRenamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "with_strategy",
+              "line1Based": 326
+            },
+            "newName": "with_strategy_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "Strategy",
+              "line1Based": 201
+            },
+            "newName": "StrategyRenamed"
+          }
+        },
+        {
+          "id": "rename4",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "guard",
+              "line1Based": 375
+            },
+            "newName": "guard_renamed"
+          }
+        }
+      ],
+      "split": "holdout"
+    },
+    {
+      "lang": "rust",
+      "name": "hex",
+      "url": "https://github.com/KokaKiwi/rust-hex",
+      "commit": "e25a8701f7f6b5ec4acedffcb4a45cfb69cc34eb",
+      "check": {
+        "cmd": "cargo check --all-targets --offline && cargo test --offline",
+        "baselineMs": 47375
+      },
+      "eligibleSymbols": 9,
+      "ops": [
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "encode_to_slice",
+              "line1Based": 424
+            },
+            "destination": "src/lib_moved.rs"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "encode",
+              "line1Based": 261
+            },
+            "newName": "encode_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "ToHex",
+              "line1Based": 67
+            },
+            "newName": "ToHexRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "decode_to_slice",
+              "line1Based": 321
+            },
+            "newName": "decode_to_slice_renamed"
+          }
+        },
+        {
+          "id": "rename4",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/error.rs",
+              "symbolName": "FromHexError",
+              "line1Based": 6
+            },
+            "newName": "FromHexErrorRenamed"
+          }
+        }
+      ],
+      "split": "holdout"
+    },
+    {
+      "lang": "rust",
+      "name": "fastrand",
+      "url": "https://github.com/smol-rs/fastrand",
+      "commit": "7a1cc2c69ebde6cb3442809213db3fe19a2cb0ba",
+      "check": {
+        "cmd": "cargo check --lib --tests --offline && cargo test --offline",
+        "baselineMs": 11200
+      },
+      "eligibleSymbols": 39,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/global_rng.rs",
+              "symbolName": "f32_inclusive",
+              "line1Based": 180
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 0,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg: u8"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 0,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/global_rng.rs",
+              "symbolName": "choice",
+              "line1Based": 118
+            },
+            "destination": "src/global_rng_moved.rs"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/global_rng.rs",
+              "symbolName": "lowercase",
+              "line1Based": 102
+            },
+            "newName": "lowercase_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "choose_multiple",
+              "line1Based": 437
+            },
+            "newName": "choose_multiple_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "gen_u128",
+              "line1Based": 163
+            },
+            "newName": "gen_u128_renamed"
+          }
+        }
+      ],
+      "split": "holdout"
+    },
+    {
+      "lang": "rust",
+      "name": "strsim",
+      "url": "https://github.com/rapidfuzz/strsim-rs",
+      "commit": "dacc84c0dc61eff0ee0ff66962bcf2e17018ad26",
+      "check": {
+        "cmd": "cargo check --lib --tests --offline && cargo test --offline",
+        "baselineMs": 7416
+      },
+      "eligibleSymbols": 21,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "jaro_winkler",
+              "line1Based": 217
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 2,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg: u8"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 2,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "flat_index",
+              "line1Based": 337
+            },
+            "destination": "src/lib_moved.rs"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "generic_jaro",
+              "line1Based": 90
+            },
+            "newName": "generic_jaro_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "HybridGrowingHashmapChar",
+              "line1Based": 563
+            },
+            "newName": "HybridGrowingHashmapCharRenamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "StrSimError",
+              "line1Based": 33
+            },
+            "newName": "StrSimErrorRenamed"
+          }
+        }
+      ],
+      "split": "holdout"
+    },
+    {
+      "lang": "rust",
+      "name": "heck",
+      "url": "https://github.com/withoutboats/heck",
+      "commit": "252c1906cefefb8d13ecad7fce7b8f27ce6437e0",
+      "check": {
+        "cmd": "cargo check --all-targets --offline && cargo test --offline",
+        "baselineMs": 11703
+      },
+      "eligibleSymbols": 23,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "capitalize",
+              "line1Based": 182
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 2,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg: u8"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 2,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/shouty_snake.rs",
+              "symbolName": "ToShoutySnekCase",
+              "line1Based": 27
+            },
+            "destination": "src/shouty_snake_moved.rs"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "lowercase",
+              "line1Based": 161
+            },
+            "newName": "lowercase_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/lib.rs",
+              "symbolName": "uppercase",
+              "line1Based": 174
+            },
+            "newName": "uppercase_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/shouty_snake.rs",
+              "symbolName": "AsShoutySnakeCase",
+              "line1Based": 55
+            },
+            "newName": "AsShoutySnakeCaseRenamed"
+          }
+        }
+      ],
+      "split": "train"
+    },
+    {
+      "lang": "rust",
+      "name": "ryu",
+      "url": "https://github.com/dtolnay/ryu",
+      "commit": "75f9e707e77c89717ffb9c2a01fe2c28a016cc82",
+      "check": {
+        "cmd": "cargo check --all-targets --offline && cargo test --offline",
+        "baselineMs": 38242
+      },
+      "eligibleSymbols": 55,
+      "ops": [
+        {
+          "id": "contract",
+          "intent": {
+            "operation": "CHANGE_CONTRACT_OR_SIGNATURE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/pretty/mantissa.rs",
+              "symbolName": "write_mantissa",
+              "line1Based": 28
+            },
+            "delta": {
+              "kind": "INSERT_PARAMETER",
+              "position": 2,
+              "parameter": {
+                "name": "extra_arg",
+                "declaration": "extra_arg: u8"
+              },
+              "callerAdaptation": {
+                "kind": "INSERT_ARGUMENT",
+                "position": 2,
+                "expression": "0"
+              }
+            }
+          }
+        },
+        {
+          "id": "move",
+          "intent": {
+            "operation": "MOVE_SYMBOL_OR_FILE",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/s2f.rs",
+              "symbolName": "floor_log2",
+              "line1Based": 12
+            },
+            "destination": "src/s2f_moved.rs"
+          }
+        },
+        {
+          "id": "rename1",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/s2d.rs",
+              "symbolName": "s2d",
+              "line1Based": 15
+            },
+            "newName": "s2d_renamed"
+          }
+        },
+        {
+          "id": "rename2",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/d2s_intrinsics.rs",
+              "symbolName": "mul_shift_all_64",
+              "line1Based": 78
+            },
+            "newName": "mul_shift_all_64_renamed"
+          }
+        },
+        {
+          "id": "rename3",
+          "intent": {
+            "operation": "RENAME_SYMBOL",
+            "target": {
+              "kind": "SYMBOL_QUERY",
+              "path": "src/buffer/mod.rs",
+              "symbolName": "format_finite",
+              "line1Based": 72
+            },
+            "newName": "format_finite_renamed"
+          }
+        }
+      ],
+      "split": "train"
+    }
+  ],
+  "rejected": [
+    {
+      "lang": "python",
+      "name": "humanize",
+      "reason": "baseline build or tests fail"
+    },
+    {
+      "lang": "python",
+      "name": "idna",
+      "reason": "baseline build or tests fail"
+    },
+    {
+      "lang": "python",
+      "name": "iniconfig",
+      "reason": "baseline build or tests fail"
+    },
+    {
+      "lang": "python",
+      "name": "jmespath",
+      "reason": "baseline build or tests fail"
+    },
+    {
+      "lang": "python",
+      "name": "wcwidth",
+      "reason": "baseline build or tests fail"
+    },
+    {
+      "lang": "typescript",
+      "name": "ky",
+      "reason": "baseline build or tests fail"
+    },
+    {
+      "lang": "typescript",
+      "name": "destr",
+      "reason": "only 2 operations from 2 eligible symbols"
+    },
+    {
+      "lang": "typescript",
+      "name": "ohash",
+      "reason": "baseline build or tests fail"
+    },
+    {
+      "lang": "typescript",
+      "name": "cac",
+      "reason": "install failed"
+    },
+    {
+      "lang": "typescript",
+      "name": "mitt",
+      "reason": "baseline build or tests fail"
+    },
+    {
+      "lang": "rust",
+      "name": "cfg-if",
+      "reason": "only 0 operations from 0 eligible symbols"
+    },
+    {
+      "lang": "rust",
+      "name": "glob",
+      "reason": "baseline build or tests fail"
+    }
+  ]
+}

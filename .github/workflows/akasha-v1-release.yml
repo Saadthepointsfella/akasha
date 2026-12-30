@@ -1,0 +1,175 @@
+name: Akasha V1 release gate
+
+# Cost (private repo: Windows bills 2x, macOS 10x Linux minutes):
+#   push to main, pull requests: Windows + Ubuntu, Node 22
+#   nightly:                     macOS, Node 22
+#   weekly (Sunday), dispatch:   every OS, Node 22 and the newest LTS
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * *"
+    - cron: "17 5 * * 0"
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event.schedule == '17 4 * * *' && '["macos-latest"]' || (github.event.schedule == '17 5 * * 0' || github.event_name == 'workflow_dispatch') && '["windows-latest","ubuntu-latest","macos-latest"]' || '["windows-latest","ubuntu-latest"]') }}
+        # 22 is the oldest supported Node (pnpm 11 needs 22.13+); lts/* is the newest LTS line, tested weekly.
+        node: ${{ fromJSON((github.event.schedule == '17 5 * * 0' || github.event_name == 'workflow_dispatch') && '[22, "lts/*"]' || '[22]') }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.0.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python test tools (the doctest checks run README and module doctests through pytest)
+        run: python -m pip install pytest
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rust-analyzer
+      - run: pnpm install --frozen-lockfile
+      - name: Swap in the native esbuild binary, as an install with scripts allowed does
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          dir=$(ls -d node_modules/.pnpm/esbuild@*/node_modules/esbuild | tail -1)
+          node "$dir/install.js"
+          if head -c 2 "$dir/bin/esbuild" | grep -q '#!'; then echo "esbuild bin is still the JS shim"; exit 1; fi
+      - run: pnpm run akasha:build:cli:v0
+      - run: node scripts/docs-link-check-v1.mjs
+      - run: node scripts/hygiene-gate-v0.mjs
+      - run: node scripts/secrets-check-v1.mjs
+      - run: node scripts/font-licence-check-v1.mjs
+      - run: node scripts/provenance-gate-v1.mjs
+      - run: node scripts/doc-evidence-check-v1.mjs
+      - name: Reorder completion receipts and concurrent changes
+        shell: bash
+        run: $(command -v python || command -v python3) bench/reorder/proof_test.py
+      - run: node scripts/dead-code-gate-v1.mjs
+      - run: node node_modules/tsx/dist/cli.mjs scripts/incomplete-scan-manifest-contract-v0-test.ts
+      - name: Program boundary refusal (TypeScript, Python, Rust)
+        shell: bash
+        run: $(command -v python || command -v python3) scripts/akasha_program_boundary_v1_test.py
+      - name: Core-4 lifecycle (plan freshness, receipt drift, forged plans, Python imports, Rust doctests)
+        shell: bash
+        run: $(command -v python || command -v python3) scripts/akasha_core4_lifecycle_v1_test.py
+      - name: Independent verification (residue, diagnostics delta, drift) and Python import roots
+        shell: bash
+        run: |
+          PY=$(command -v python || command -v python3)
+          $PY scripts/python_import_roots_v1_test.py
+          $PY scripts/akasha_independent_verify_v1_test.py
+      - run: node node_modules/tsx/dist/cli.mjs scripts/public-intent-refusal-v1-test.ts
+      - run: node node_modules/tsx/dist/cli.mjs scripts/shipped-docs-cli-verbs-v1-test.ts
+      - run: node node_modules/tsx/dist/cli.mjs scripts/understand-journeys-v1-test.ts
+      - run: node node_modules/tsx/dist/cli.mjs scripts/understand-explore-v1-test.ts
+      - run: node node_modules/tsx/dist/cli.mjs scripts/chat-turn-card-v1-test.ts
+      - run: node node_modules/tsx/dist/cli.mjs scripts/agent-context-ndjson-reader-v1-test.ts
+      - run: node --test dev/mosaic-v1/tests/chat-claims-tiers.test.mjs
+      - run: node node_modules/tsx/dist/cli.mjs scripts/render-pack-enclosing-v1-test.ts
+      - run: node node_modules/tsx/dist/cli.mjs scripts/run-root-readonly-deletable-v1-test.ts
+      - run: node node_modules/tsx/dist/cli.mjs scripts/run-root-readonly-acl-v0-test.ts
+      - run: node node_modules/tsx/dist/cli.mjs scripts/dogfood-serve-no-default-v1-test.ts
+      - run: node scripts/release-package-smoke-flags-v1-test.mjs
+      - name: Tests the support matrix and the docs cite as evidence
+        shell: bash
+        run: |
+          node node_modules/tsx/dist/cli.mjs scripts/calls-node-launcher-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/chain-response-contract-v3-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/response-diet-v2-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/terminal-pack-render-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/repo-orchestrator-packaged-registry-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/boot-contract-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/repo-detection-enumeration-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/scan-expectations-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/render-pack-file-inventory-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/scan-lane-outcomes-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/scan-terminal-state-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/fixture-adapter-lanes-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/packaged-scan-children-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/typescript-tsconfig-extends-fallback-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/adapterization/monorepo-scip-discovery-v0-smoke-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/adapterization/typescript-merged-substrate-v0-smoke-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/sql-identifier-case-and-migration-order-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/repo-orchestrator-plan-v0-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/repo-dispatch-enumeration-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/adapterization/prisma-callsite-adapter-v0-smoke-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/prisma-multi-file-schema-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/adapterization/python-merged-substrate-v0-smoke-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/repo-python-orm-dispatch-ast-tier-v1-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/akasha-tool-resolver-v0-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/adapterization/rust-merged-substrate-v0-smoke-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/rust-scip-runner-v0-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/adapterization/scip-table-target-bridge-v0-smoke-test.ts
+          node node_modules/tsx/dist/cli.mjs scripts/rc5-cold-calls-pipeline-v1-test.ts "$(mktemp -d)/rc5"
+      - run: node bench/boot/cells.mjs --label b4 --check docs/SUPPORT-MATRIX.md
+      - name: Operations doc examples (Core-4 on the demo repository)
+        run: node scripts/operations-doc-examples-v1-test.mjs
+        env:
+          AKASHA_KEEP_DOC_STATE: "1"
+          TMPDIR: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+      - name: Keep the operation diagnostics when the doc examples fail
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ops-doc-diagnostics-${{ matrix.os }}-node${{ strategy.job-index }}
+          path: ${{ runner.temp }}/akasha-ops-doc-*/diagnostics/*.json
+          if-no-files-found: warn
+      - run: npm pack --dry-run
+      - run: npm pack --json
+      - name: Locate candidate tarball
+        shell: bash
+        run: |
+          tarball=$(ls akasha-cli-*.tgz | sort | tail -1)
+          test -n "$tarball"
+          echo "AKASHA_TARBALL=$tarball" >> "$GITHUB_ENV"
+      - name: UI gate from a fresh build (token, origin, served UI); a planted outdated build must be rebuilt
+        run: node scripts/ui-gate-v1-test.mjs
+      - run: node scripts/release-package-smoke-v1.mjs ${{ env.AKASHA_TARBALL }} --full
+      - name: Artifact gate (the installed tarball scans a fixture past the 512 MiB string limit to READY with context packets)
+        run: node scripts/release-artifact-gate-v1.mjs --tarball ${{ env.AKASHA_TARBALL }}
+
+  pinned-public-repo-scan:
+    if: github.event.schedule != '17 4 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.0.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Swap in the native esbuild binary, as an install with scripts allowed does
+        shell: bash
+        run: |
+          dir=$(ls -d node_modules/.pnpm/esbuild@*/node_modules/esbuild | tail -1)
+          node "$dir/install.js"
+      - run: npm pack --json
+      - name: Locate candidate tarball
+        shell: bash
+        run: |
+          tarball=$(ls akasha-cli-*.tgz | sort | tail -1)
+          test -n "$tarball"
+          echo "AKASHA_TARBALL=$tarball" >> "$GITHUB_ENV"
+      - name: Scan, render and check one pinned public repository with the packed CLI
+        shell: bash
+        run: |
+          node scripts/release-package-smoke-v1.mjs "$AKASHA_TARBALL" --real-repo > real-repo-smoke.json
+          node scripts/release-package-smoke-flags-v1-test.mjs real-repo-smoke.json

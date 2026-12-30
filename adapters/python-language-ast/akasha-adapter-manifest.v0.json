@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "akasha.adapter_manifest.v0",
+  "adapterId": "python-language-ast",
+  "displayName": "Python AST Language Substrate",
+  "slot": "language",
+  "status": "experimental",
+  "producerKind": "python_ast_language_substrate",
+  "consumes": ["python_source"],
+  "produces": [
+    "language_files.ndjson",
+    "language_imports.ndjson",
+    "language_symbols.ndjson",
+    "language_references.ndjson",
+    "language_calls.ndjson",
+    "language_assignments.ndjson",
+    "language_unknowns.ndjson",
+    "language_substrate_summary.json"
+  ],
+  "claimSemantics": {
+    "partialExtraction": true,
+    "canPresentAsCompleteGraph": false,
+    "notRuntimeLineage": true,
+    "notSafeEditGraph": true,
+    "notSecurityVerdict": true
+  },
+  "caveat": "Static Python AST language evidence only. No framework, ORM, DATA, runtime, or edit-safety semantics are inferred."
+}

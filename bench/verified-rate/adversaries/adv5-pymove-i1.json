@@ -1,0 +1,1 @@
+{"operation":"MOVE_SYMBOL_OR_FILE","target":{"kind":"SYMBOL_QUERY","path":"pkg/handlers.py","symbolName":"ping","line1Based":10},"destination":"pkg/handlers_moved.py"}

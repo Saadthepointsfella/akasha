@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "akasha.language_substrate_contract.v0",
+  "title": "Akasha Shared Language Substrate Contract v0",
+  "description": "Stack-neutral schema bundle for source-file, import, symbol, reference, call, assignment, and unknown rows emitted by future language adapters.",
+  "$defs": {
+    "SourceLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "startLine": { "type": "integer", "minimum": 1 },
+        "startColumn": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1 },
+        "endColumn": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "ByteRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "Provenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["adapterId", "caveat"],
+      "properties": {
+        "adapterId": { "type": "string" },
+        "sourceArtifact": { "type": "string" },
+        "sourceLocation": { "$ref": "#/$defs/SourceLocation" },
+        "caveat": { "type": "string" }
+      }
+    },
+    "LanguageFileRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "fileId", "path", "language", "parserKind", "parseStatus", "sourceKind", "provenance"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.language_file.v0" },
+        "fileId": { "type": "string" },
+        "path": { "type": "string" },
+        "language": { "enum": ["typescript", "javascript", "python", "go", "rust", "unknown"] },
+        "parserKind": { "enum": ["typescript_ast", "python_ast", "tree_sitter", "go_ast", "rust_analyzer", "synthetic", "unknown"] },
+        "parseStatus": { "enum": ["parsed", "partial", "failed", "unknown"] },
+        "sourceKind": { "enum": ["source", "test", "config", "generated", "unknown"] },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "LanguageImportRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "importId", "fileId", "sourcePath", "importText", "importKind", "resolutionState", "provenance"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.language_import.v0" },
+        "importId": { "type": "string" },
+        "fileId": { "type": "string" },
+        "sourcePath": { "type": "string" },
+        "importText": { "type": "string" },
+        "importKind": { "enum": ["module_import", "named_import", "default_import", "namespace_import", "from_import", "use_statement", "relative_import", "package_import", "unknown"] },
+        "importedModule": { "type": "string" },
+        "importedSymbol": { "type": "string" },
+        "resolvedFileId": { "type": "string" },
+        "resolutionState": { "enum": ["resolved", "unresolved", "ambiguous", "external", "unknown"] },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "LanguageSymbolRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "symbolId", "fileId", "path", "symbolName", "symbolKind", "provenance"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.language_symbol.v0" },
+        "symbolId": { "type": "string" },
+        "fileId": { "type": "string" },
+        "path": { "type": "string" },
+        "symbolName": { "type": "string" },
+        "symbolKind": { "enum": ["class", "function", "method", "constructor", "getter", "setter", "arrow_function", "lambda", "closure", "class_or_member", "variable", "constant", "field", "property", "interface", "type_alias", "struct", "enum", "trait", "impl", "module", "decorator", "unknown"] },
+        "parentSymbolId": { "type": "string" },
+        "exported": { "type": "boolean" },
+        "visibility": { "enum": ["public", "private", "protected", "module", "unknown"] },
+        "sourceLocation": { "$ref": "#/$defs/SourceLocation" },
+        "byteRange": { "$ref": "#/$defs/ByteRange" },
+        "callableScope": { "type": "boolean" },
+        "anonymous": { "type": "boolean" },
+        "syntheticIdentity": { "type": "boolean" },
+        "callableShape": { "type": "string" },
+        "callableEvidence": { "type": "string" },
+        "anonymousContext": { "type": "string" },
+        "tsMorphKind": { "type": "string" },
+        "signatureText": { "type": "string" },
+        "languageSpecific": { "type": "object" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "callableScope": { "const": true } }, "required": ["callableScope"] },
+          "then": {
+            "required": ["sourceLocation"],
+            "properties": {
+              "sourceLocation": {
+                "allOf": [
+                  { "$ref": "#/$defs/SourceLocation" },
+                  { "required": ["startLine", "startColumn", "endLine", "endColumn"] }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "LanguageReferenceRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "referenceId", "fileId", "path", "referenceText", "referenceKind", "resolutionState", "provenance"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.language_reference.v0" },
+        "referenceId": { "type": "string" },
+        "fileId": { "type": "string" },
+        "path": { "type": "string" },
+        "referenceText": { "type": "string" },
+        "referenceKind": { "enum": ["identifier", "attribute", "member", "call_target", "type_reference", "import_reference", "decorator_reference", "unknown"] },
+        "resolvedSymbolId": { "type": "string" },
+        "resolutionState": { "enum": ["resolved", "unresolved", "ambiguous", "external", "unknown"] },
+        "candidateSymbolIds": { "type": "array", "items": { "type": "string" } },
+        "sourceLocation": { "$ref": "#/$defs/SourceLocation" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "LanguageRelationshipRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "relationshipId", "language", "relationshipKind", "sourceScipSymbol", "targetScipSymbol", "resolutionState", "provenance"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.language_relationship.v0" },
+        "relationshipId": { "type": "string" },
+        "language": { "enum": ["typescript", "javascript", "python", "rust", "unknown"] },
+        "relationshipKind": { "enum": ["implements", "overrides"] },
+        "sourceSymbolId": { "type": "string" },
+        "targetSymbolId": { "type": "string" },
+        "sourceScipSymbol": { "type": "string" },
+        "targetScipSymbol": { "type": "string" },
+        "sourcePath": { "type": "string" },
+        "isReference": { "type": "boolean" },
+        "resolutionState": { "enum": ["resolved", "external", "unresolved", "ambiguous", "unknown"] },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "LanguageCallRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "callId", "fileId", "path", "calleeText", "callKind", "resolutionState", "provenance"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.language_call.v0" },
+        "callId": { "type": "string" },
+        "fileId": { "type": "string" },
+        "path": { "type": "string" },
+        "calleeText": { "type": "string" },
+        "calleeReferenceId": { "type": "string" },
+        "resolvedCalleeSymbolId": { "type": "string" },
+        "receiverText": { "type": "string" },
+        "receiverReferenceId": { "type": "string" },
+        "argumentTexts": { "type": "array", "items": { "type": "string" } },
+        "callKind": { "enum": ["function_call", "method_call", "constructor_call", "decorator_call", "macro_call", "unknown"] },
+        "resolutionState": { "enum": ["resolved", "unresolved", "ambiguous", "external", "unknown"] },
+        "sourceLocation": { "$ref": "#/$defs/SourceLocation" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "LanguageAssignmentRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "assignmentId", "fileId", "path", "targetText", "assignmentKind", "resolutionState", "provenance"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.language_assignment.v0" },
+        "assignmentId": { "type": "string" },
+        "fileId": { "type": "string" },
+        "path": { "type": "string" },
+        "targetText": { "type": "string" },
+        "valueText": { "type": "string" },
+        "targetSymbolId": { "type": "string" },
+        "valueReferenceId": { "type": "string" },
+        "assignmentKind": { "enum": ["assignment", "annotated_assignment", "destructuring", "field_assignment", "class_attribute", "constant_assignment", "unknown"] },
+        "resolutionState": { "enum": ["resolved", "unresolved", "ambiguous", "unknown"] },
+        "sourceLocation": { "$ref": "#/$defs/SourceLocation" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "LanguageUnknownRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "unknownId", "unknownKind", "impact", "caveat", "provenance"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.language_unknown.v0" },
+        "unknownId": { "type": "string" },
+        "fileId": { "type": "string" },
+        "path": { "type": "string" },
+        "unknownKind": { "enum": ["parse_failed", "partial_parse", "dynamic_import", "dynamic_call", "dynamic_attribute", "dynamic_assignment", "unresolved_import", "unresolved_reference", "ambiguous_reference", "unsupported_syntax", "generated_code_skipped", "unknown"] },
+        "sourceLocation": { "$ref": "#/$defs/SourceLocation" },
+        "snippet": { "type": "string" },
+        "impact": { "enum": ["low", "medium", "high", "unknown"] },
+        "caveat": { "type": "string" },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["adapterId"],
+          "properties": {
+            "adapterId": { "type": "string" },
+            "sourceArtifact": { "type": "string" }
+          }
+        }
+      }
+    },
+    "LanguageSubstrateSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "targetId", "adapterIds", "languages", "counts", "resolutionCounts", "caveats", "canPresentAsCompleteGraph"],
+      "properties": {
+        "schemaVersion": { "const": "akasha.language_substrate_summary.v0" },
+        "targetId": { "type": "string" },
+        "adapterIds": { "type": "array", "items": { "type": "string" } },
+        "languages": { "type": "array", "items": { "enum": ["typescript", "javascript", "python", "go", "rust", "unknown"] } },
+        "counts": {
+          "type": "object",
+          "required": ["files", "imports", "symbols", "references", "calls", "assignments", "unknowns"],
+          "properties": {
+            "files": { "type": "integer", "minimum": 0 },
+            "imports": { "type": "integer", "minimum": 0 },
+            "symbols": { "type": "integer", "minimum": 0 },
+            "references": { "type": "integer", "minimum": 0 },
+            "calls": { "type": "integer", "minimum": 0 },
+            "assignments": { "type": "integer", "minimum": 0 },
+            "unknowns": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "resolutionCounts": {
+          "type": "object",
+          "required": ["resolved", "unresolved", "ambiguous", "external", "unknown"],
+          "properties": {
+            "resolved": { "type": "integer", "minimum": 0 },
+            "unresolved": { "type": "integer", "minimum": 0 },
+            "ambiguous": { "type": "integer", "minimum": 0 },
+            "external": { "type": "integer", "minimum": 0 },
+            "unknown": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "caveats": { "type": "array", "items": { "type": "string" } },
+        "canPresentAsCompleteGraph": { "const": false }
+      }
+    }
+  }
+}

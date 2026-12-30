@@ -1,0 +1,88 @@
+{
+  "repository": "IBM/mcp-context-forge",
+  "questions": [
+    {
+      "id": "mcp-context-forge-flow",
+      "type": "flow",
+      "question": "A client starts a long tool call over the JSON-RPC endpoint and then sends a cancelled notification for that request. With several gateway workers sharing Redis, how does the cancellation stop the running tool, including when the notification lands on a different worker from the one running it, and what does the original caller get back?",
+      "requiredFunctions": [
+        {"name": "_execute_rpc_tools_call", "file": "mcpgateway/main.py", "line": 9237},
+        {"name": "CancellationService.register_run", "file": "mcpgateway/services/cancellation_service.py", "line": 186},
+        {"name": "CancellationService.cancel_run", "file": "mcpgateway/services/cancellation_service.py", "line": 225},
+        {"name": "CancellationService._publish_cancellation", "file": "mcpgateway/services/cancellation_service.py", "line": 275},
+        {"name": "CancellationService._listen_for_cancellations", "file": "mcpgateway/services/cancellation_service.py", "line": 82},
+        {"name": "CancellationService._cancel_run_local", "file": "mcpgateway/services/cancellation_service.py", "line": 154}
+      ],
+      "requiredFacts": [
+        "Before running the tool, the call is registered with the cancellation service under its JSON-RPC request id, with a callback that cancels the asyncio task running the tool.",
+        "On the worker that owns the run, handling the notification runs that callback.",
+        "The cancellation is published on a Redis channel even when the receiving worker does not know the run, so other workers can act on it.",
+        "Each worker listens on that channel, and the worker holding the run executes the same callback locally.",
+        "The cancelled task makes the original tool call fail with JSON-RPC error code -32800."
+      ]
+    },
+    {
+      "id": "mcp-context-forge-locate",
+      "type": "locate",
+      "question": "When exporting a security event to an external SIEM fails, where does the code decide whether to try again or give up, how long does it wait between tries, and which destinations does the next try go to?",
+      "requiredFunctions": [
+        {"name": "SIEMExportService._schedule_retry_or_dead_letter", "file": "mcpgateway/services/siem_export_service.py", "line": 485},
+        {"name": "SIEMExportService._process_queued_event", "file": "mcpgateway/services/siem_export_service.py", "line": 439}
+      ],
+      "requiredFacts": [
+        "The wait doubles with each attempt, starting at 1 second (2 to the power of attempt minus 1), and is capped by the configured maximum backoff.",
+        "Once the attempt number exceeds the configured maximum retries, the event is moved to a dead-letter queue instead of being requeued.",
+        "Only the destinations that failed are stored on the event, so the next try is sent to those and not to the ones that already succeeded."
+      ]
+    },
+    {
+      "id": "mcp-context-forge-impact",
+      "type": "impact",
+      "question": "Suppose PasswordPolicyService.check_password_history is changed to return False, instead of raising PasswordPolicyError, when the new password was used recently or is the current one. Which code paths are affected and what would users be able to do?",
+      "requiredFunctions": [
+        {"name": "PasswordPolicyService.check_password_history", "file": "mcpgateway/services/password_policy_service.py", "line": 230},
+        {"name": "EmailAuthService.reset_password_with_token", "file": "mcpgateway/services/email_auth_service.py", "line": 1271},
+        {"name": "EmailAuthService.change_password", "file": "mcpgateway/services/email_auth_service.py", "line": 1408},
+        {"name": "EmailAuthService.update_user", "file": "mcpgateway/services/email_auth_service.py", "line": 1981}
+      ],
+      "requiredFacts": [
+        "The affected callers are the token-based password reset, the password change, and the user update that sets a password.",
+        "All three callers ignore the return value and rely only on the exception to reject the password.",
+        "After the change, a recently used password or the current password would be accepted and saved with no error in all three paths."
+      ]
+    },
+    {
+      "id": "mcp-context-forge-trace",
+      "type": "trace",
+      "question": "Trace the calls from GatewayService._finalize_gateway_deletion to UpstreamSessionRegistry._close_session. What does each step along the way do?",
+      "requiredFunctions": [
+        {"name": "GatewayService._finalize_gateway_deletion", "file": "mcpgateway/services/gateway_service.py", "line": 5501},
+        {"name": "_evict_upstream_sessions_for_gateway", "file": "mcpgateway/services/gateway_service.py", "line": 960},
+        {"name": "UpstreamSessionRegistry.evict_gateway", "file": "mcpgateway/services/upstream_session_registry.py", "line": 1000},
+        {"name": "UpstreamSessionRegistry._evict_keys_in_parallel", "file": "mcpgateway/services/upstream_session_registry.py", "line": 1012},
+        {"name": "UpstreamSessionRegistry._evict_key", "file": "mcpgateway/services/upstream_session_registry.py", "line": 1058},
+        {"name": "UpstreamSessionRegistry._close_session", "file": "mcpgateway/services/upstream_session_registry.py", "line": 1161}
+      ],
+      "requiredFacts": [
+        "_finalize_gateway_deletion calls _evict_upstream_sessions_for_gateway, which calls evict_gateway on the upstream session registry.",
+        "evict_gateway selects the registry keys whose gateway id matches the deleted gateway and passes them to _evict_keys_in_parallel.",
+        "_evict_keys_in_parallel runs _evict_key concurrently, once per key.",
+        "_evict_key takes that key's lock, removes the session from the registry and calls _close_session on it."
+      ]
+    },
+    {
+      "id": "mcp-context-forge-cause",
+      "type": "cause",
+      "question": "With default settings, a login session token that has not expired is left unused for longer than the configured idle timeout, yet the next request with it is still accepted. Why is the idle timeout not enforced?",
+      "requiredFunctions": [
+        {"name": "get_current_user", "file": "mcpgateway/auth.py", "line": 1458},
+        {"name": "_get_auth_context_batched_sync", "file": "mcpgateway/auth.py", "line": 1218}
+      ],
+      "requiredFacts": [
+        "The idle timeout check exists only in the fallback path that authenticates with individual queries.",
+        "Batched auth queries are enabled by default, and that path returns the user before the fallback path is reached.",
+        "The batched lookup checks whether the token is revoked but does not look at its last activity or idle time."
+      ]
+    }
+  ]
+}

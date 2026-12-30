@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/operation-service.v0.schema.json",
+  "title": "Akasha common operation service v0",
+  "type": "object",
+  "required": ["schemaVersion", "methods", "mcpTools"],
+  "properties": {
+    "schemaVersion": {"const": "akasha.operation_service.v0"},
+    "methods": {
+      "const": ["capabilities", "preview", "execute", "verify", "preview_patch", "execute_patch", "verify_patch", "list_custom", "get_custom", "validate_custom", "preview_custom", "save_custom", "execute_custom", "verify_custom", "delete_custom"]
+    },
+    "mcpTools": {
+      "type": "object",
+      "required": ["akasha_capabilities", "akasha_preview", "akasha_execute", "akasha_verify", "akasha_preview_patch", "akasha_execute_patch", "akasha_verify_patch", "akasha_list_custom_operations", "akasha_get_custom_operation", "akasha_validate_custom_operation", "akasha_preview_custom_operation", "akasha_save_custom_operation", "akasha_execute_custom_operation", "akasha_verify_custom_operation", "akasha_delete_custom_operation"],
+      "additionalProperties": {"$ref": "#/$defs/tool"}
+    }
+  },
+  "$defs": {
+    "tool": {
+      "type": "object", "required": ["inputSchema", "authority"],
+      "properties": {"inputSchema": {"type": "object"}, "authority": {"const": "akasha_operation_service_v0"}}
+    }
+  }
+}

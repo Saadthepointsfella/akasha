@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.ts text eol=lf
+
+dev/mosaic-v1/chrome/chrome.css -text
+dev/mosaic-v1/chrome/chrome-markup.html -text
+dev/mosaic-v1/chrome/chrome-js-header-and-layout.js -text
+dev/mosaic-v1/chrome/akasha-live-ui.js -text

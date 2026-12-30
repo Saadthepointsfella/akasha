@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/contract-role.v0.schema.json",
+  "title": "Akasha Contract candidate role v0",
+  "type": "string",
+  "enum": ["ROOT_DECLARATION", "CONTRACT_DECLARATION", "IMPLEMENTATION", "OVERRIDE", "CALL_SITE", "SEMANTIC_NO_TEXT", "POSITIVE_DNT", "UNKNOWN"]
+}

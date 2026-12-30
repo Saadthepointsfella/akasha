@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion","packageVersion","sourceCommit","sourceTree","sourceDateEpoch","sourceCommitTime","gitDescribe","bundles","bundleManifestSha256"],
+  "properties": {
+    "schemaVersion": {"const":"akasha.build_metadata.v2"},
+    "packageVersion": {"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"},
+    "sourceCommit": {"type":"string","pattern":"^[0-9a-f]{40,64}$"},
+    "sourceTree": {"type":"string","pattern":"^[0-9a-f]{40,64}$"},
+    "sourceDateEpoch": {"type":["integer","null"],"minimum":0},
+    "sourceCommitTime": {"type":["string","null"]},
+    "gitDescribe": {"type":"string","pattern":"^[0-9a-f]{40,64}$"},
+    "bundles": {"type":"object","propertyNames":{"pattern":"^[a-z0-9-]+\\.cjs$"},"additionalProperties":{"type":"string","pattern":"^[A-F0-9]{64}$"}},
+    "bundleManifestSha256": {"type":"string","pattern":"^[A-F0-9]{64}$"}
+  }
+}

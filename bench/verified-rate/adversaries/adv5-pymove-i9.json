@@ -1,0 +1,1 @@
+{"operation":"MOVE_SYMBOL_OR_FILE","target":{"kind":"SYMBOL_QUERY","path":"pkg/greeter.py","symbolName":"greet","line1Based":4},"destination":"pkg/greeter_moved.py"}

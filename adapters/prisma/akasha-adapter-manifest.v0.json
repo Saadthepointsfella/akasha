@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "akasha.adapter_manifest.v0",
+  "adapterId": "prisma",
+  "adapterName": "Prisma ORM Adapter",
+  "stack": "prisma",
+  "status": "experimental",
+  "frameworkSpecificProducer": true,
+  "rendererFrameworkAgnostic": true,
+  "produces": {
+    "dataObjects": true,
+    "dataAttributes": true,
+    "codeDataReferences": true,
+    "credentialPrivilege": false,
+    "controlCoverage": false,
+    "functionPrivilegeContext": false,
+    "reviewCandidates": false,
+    "mcpPackets": true
+  },
+  "claimSemantics": {
+    "partialExtraction": true,
+    "canPresentAsCompleteGraph": false,
+    "notRuntimeLineage": true,
+    "notSafeEditGraph": true,
+    "notSecurityVerdict": true
+  }
+}

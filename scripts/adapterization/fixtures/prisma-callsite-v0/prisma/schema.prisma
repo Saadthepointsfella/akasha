@@ -1,0 +1,30 @@
+// Small Prisma fixture for the Prisma Call-Site Data Adapter v0 smoke test.
+// Three models: default-named (User, Envelope) and one with @@map (DocumentMeta -> document_meta).
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id    Int    @id @default(autoincrement())
+  email String @unique
+  name  String?
+}
+
+model Envelope {
+  id     Int    @id @default(autoincrement())
+  title  String
+  // model named Document is intentionally absent: app uses Envelope only.
+}
+
+model DocumentMeta {
+  id      Int    @id @default(autoincrement())
+  subject String
+
+  @@map("document_meta")
+}

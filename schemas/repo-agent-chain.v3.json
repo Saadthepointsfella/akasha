@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "akasha.repo_agent.proven_chain.v3",
+  "title": "Chain abstention accounting, before dictionary encoding",
+  "type": "object",
+  "required": ["schemaVersion", "status", "abstentionCount", "hasAbstentions", "abstentionSummaries"],
+  "properties": {
+    "schemaVersion": {"const": "akasha.repo_agent.proven_chain.v3"},
+    "status": {"type": "string"},
+    "abstentionCount": {"type": ["integer", "null"], "minimum": 0},
+    "hasAbstentions": {"type": ["boolean", "null"]},
+    "abstentionSummaries": {
+      "type": "object",
+      "required": ["rows", "shown", "total", "truncated", "byReason", "availability"],
+      "properties": {
+        "rows": {"type": "array", "items": {"type": "object"}},
+        "shown": {"type": "integer", "minimum": 0},
+        "total": {"type": ["integer", "null"], "minimum": 0},
+        "truncated": {"type": ["boolean", "null"]},
+        "byReason": {"type": ["object", "null"], "additionalProperties": {"type": "integer", "minimum": 0}},
+        "availability": {"enum": ["MEASURED", "NOT_EVALUATED", "LEGACY_COUNT_ONLY", "LEGACY_PRESENCE_ONLY"]}
+      },
+      "additionalProperties": false
+    }
+  },
+  "not": {"required": ["abstentionsEncountered"]},
+  "description": "Runtime validates cross-field equalities: shown=rows.length; measured total=count; has=count>0. Unknown count is null, never zero. Legacy count/presence carry explicit availability and do not invent rows."
+}

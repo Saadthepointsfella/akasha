@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "akasha.adapter_manifest.v0",
+  "adapterId": "supabase-postgres",
+  "displayName": "Supabase / PostgREST Adapter",
+  "slot": "data_bridge",
+  "status": "experimental",
+  "frameworkSpecificProducer": true,
+  "rendererFrameworkAgnostic": true,
+  "fixtureBacked": true,
+  "realRepoBacked": "private regression only",
+  "languages": ["typescript", "javascript"],
+  "pythonSupport": "not_implemented",
+  "dataAccessPattern": "Supabase/PostgREST string-keyed client calls",
+  "consumes": [
+    "typescript_or_javascript_source",
+    "normalized_code_data_reference_rows",
+    "data_object_inventory"
+  ],
+  "produces": [
+    "code_data_references",
+    "code_data_bridges",
+    "data_rays",
+    "render_pack_fixture"
+  ],
+  "supportedPatterns": [
+    "supabase.from(\"table\")",
+    "supabase.schema(\"schema\").from(\"table\")",
+    "supabase.rpc(\"function\")",
+    "supabase.storage.from(\"bucket\") detection"
+  ],
+  "scopedGaps": [
+    ".table(\"table\") target inference",
+    "generic .select() target inference",
+    "Python supabase-py",
+    "raw SQL parsing",
+    "real-repo validation on public repositories"
+  ],
+  "dataFamilies": [
+    "file_inventory",
+    "module_graph",
+    "data_object_inventory",
+    "code_data_references",
+    "credential_privilege",
+    "control_coverage",
+    "function_privilege_context",
+    "review_candidates"
+  ],
+  "safeClaims": [
+    "Static evidence only.",
+    "Not runtime proof.",
+    "Not safe-edit proof.",
+    "Not a complete dependency graph.",
+    "Unknown means not determined from available accepted artifacts."
+  ],
+  "forbiddenClaims": [
+    "runtime lineage",
+    "safe edit",
+    "complete dependency graph",
+    "security verdict"
+  ]
+}

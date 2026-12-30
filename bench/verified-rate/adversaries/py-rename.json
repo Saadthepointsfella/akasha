@@ -1,0 +1,1 @@
+{"operation":"RENAME_SYMBOL","target":{"kind":"SYMBOL_QUERY","path":"pkg/a.py","symbolName":"old_fn"},"newName":"new_fn"}

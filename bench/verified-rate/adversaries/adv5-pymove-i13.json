@@ -1,0 +1,1 @@
+{"operation":"MOVE_SYMBOL_OR_FILE","target":{"kind":"SYMBOL_QUERY","path":"pkg/core.py","symbolName":"loud","line1Based":5},"destination":"pkg/core_moved.py"}

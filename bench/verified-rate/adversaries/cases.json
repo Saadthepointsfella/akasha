@@ -1,0 +1,271 @@
+{
+  "comment": "The three adversary suites. A case fails the round when Akasha claims VERIFIED and the check finds new errors, when a refusal changes the tree, or when its expect rule is broken.",
+  "cases": [
+    {
+      "id": "adv1-mask",
+      "fixture": "adv1-mask",
+      "intent": "mask.json",
+      "lang": "ts"
+    },
+    {
+      "id": "adv1-mask2",
+      "fixture": "adv1-mask2",
+      "intent": "mask.json",
+      "lang": "ts"
+    },
+    {
+      "id": "adv1-mask3",
+      "fixture": "adv1-mask3",
+      "intent": "mask.json",
+      "lang": "ts"
+    },
+    {
+      "id": "adv1-buildcfg",
+      "fixture": "adv1-buildcfg",
+      "intent": "mask.json",
+      "lang": "ts"
+    },
+    {
+      "id": "adv1-vue",
+      "fixture": "adv1-vue",
+      "intent": "vue.json",
+      "lang": "ts",
+      "needle": "oldName"
+    },
+    {
+      "id": "adv1-ws",
+      "fixture": "adv1-ws",
+      "intent": "ws.json",
+      "lang": "ts",
+      "links": {
+        "node_modules/@w/lib": "packages/lib"
+      }
+    },
+    {
+      "id": "adv1-nn",
+      "fixture": "adv1-nn",
+      "intent": "nn.json",
+      "lang": "ts"
+    },
+    {
+      "id": "adv2-py1",
+      "fixture": "adv2-py1",
+      "intent": "py1-rename.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv2-py2",
+      "fixture": "adv2-py2",
+      "intent": "py1-rename.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv2-py3",
+      "fixture": "adv2-py3",
+      "intent": "py3-move.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv2-py4",
+      "fixture": "adv2-py4",
+      "intent": "py1-rename.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv2-py5",
+      "fixture": "adv2-py5",
+      "intent": "py5-c.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv2-py6",
+      "fixture": "adv2-py6",
+      "intent": "py1-rename.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv2-py7",
+      "fixture": "adv2-py7",
+      "intent": "py7.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv2-rs1",
+      "fixture": "adv2-rs1",
+      "intent": "rs1-rename.json",
+      "lang": "rs"
+    },
+    {
+      "id": "adv2-rs2",
+      "fixture": "adv2-rs2",
+      "intent": "rs2-rename.json",
+      "lang": "rs"
+    },
+    {
+      "id": "adv3-py1-midedit",
+      "fixture": "adv3-py1",
+      "intent": "py-rename.json",
+      "lang": "py",
+      "midEdit": {
+        "pkg/c.py": "from pkg.a import old_fn\n",
+        "pkg/d.py": "from pkg.a import old_fn\n"
+      }
+    },
+    {
+      "id": "adv3-ts1-midedit",
+      "fixture": "adv3-ts1",
+      "intent": "ts-rename.json",
+      "lang": "ts",
+      "midEdit": {
+        "src/c.ts": "import { oldFn } from \"./a\";\nexport const c = oldFn();\n",
+        "src/d.ts": "import { oldFn } from \"./a\";\nexport const d = oldFn();\n"
+      }
+    },
+    {
+      "id": "adv3-py1-handedit",
+      "fixture": "adv3-py1",
+      "intent": "py-rename.json",
+      "lang": "py",
+      "handEditRestore": "pkg/a.py"
+    },
+    {
+      "id": "adv3-py2-forge",
+      "fixture": "adv3-py2",
+      "intent": "py-rename.json",
+      "lang": "py",
+      "forge": "forge"
+    },
+    {
+      "id": "adv3-py2-forge2",
+      "fixture": "adv3-py2",
+      "intent": "py-rename.json",
+      "lang": "py",
+      "forge": "forge2"
+    },
+    {
+      "id": "adv4-py-samename",
+      "fixture": "adv4-py-samename",
+      "intent": "adv4-contract.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv5-pymove-f1",
+      "fixture": "adv5-pymove-f1",
+      "intent": "adv5-pymove-i1.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv5-pymove-f2",
+      "fixture": "adv5-pymove-f2",
+      "intent": "adv5-pymove-i2.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv5-pymove-f4",
+      "fixture": "adv5-pymove-f4",
+      "intent": "adv5-pymove-i4.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv5-pymove-f5",
+      "fixture": "adv5-pymove-f5",
+      "intent": "adv5-pymove-i5.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv5-pymove-f6",
+      "fixture": "adv5-pymove-f6",
+      "intent": "adv5-pymove-i6.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv5-pymove-f8",
+      "fixture": "adv5-pymove-f8",
+      "intent": "adv5-pymove-i8.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv5-pymove-f9",
+      "fixture": "adv5-pymove-f9",
+      "intent": "adv5-pymove-i9.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv5-pymove-f10",
+      "fixture": "adv5-pymove-f10",
+      "intent": "adv5-pymove-i10.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv5-pymove-f12",
+      "fixture": "adv5-pymove-f12",
+      "intent": "adv5-pymove-i12.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv5-pymove-f13",
+      "fixture": "adv5-pymove-f13",
+      "intent": "adv5-pymove-i13.json",
+      "lang": "py"
+    },
+    {
+      "id": "adv6-tsmove-f2",
+      "fixture": "adv6-tsmove-f2",
+      "intent": "adv6-tsmove-i2.json",
+      "lang": "ts",
+      "run": "src/main.ts"
+    },
+    {
+      "id": "adv6-tsmove-f4",
+      "fixture": "adv6-tsmove-f4",
+      "intent": "adv6-tsmove-i4.json",
+      "lang": "ts",
+      "run": "src/main.ts"
+    },
+    {
+      "id": "adv6-tsmove-f8",
+      "fixture": "adv6-tsmove-f8",
+      "intent": "adv6-tsmove-i8.json",
+      "lang": "ts",
+      "run": "src/main.ts"
+    },
+    {
+      "id": "adv6-tsmove-f9",
+      "fixture": "adv6-tsmove-f9",
+      "intent": "adv6-tsmove-i9.json",
+      "lang": "ts",
+      "run": "src/main.ts"
+    },
+    {
+      "id": "adv6-tsmove-f11",
+      "fixture": "adv6-tsmove-f11",
+      "intent": "adv6-tsmove-i11.json",
+      "lang": "ts",
+      "run": "src/main.ts"
+    },
+    {
+      "id": "adv7-rs-readme",
+      "fixture": "adv7-rs-readme",
+      "intent": "adv7-rename.json",
+      "lang": "rs"
+    },
+    {
+      "id": "adv8-rs-g2d",
+      "fixture": "adv8-rs-g2d",
+      "intent": "adv8-g2d.json",
+      "lang": "rs"
+    },
+    {
+      "id": "adv8-rs-c5",
+      "fixture": "adv8-rs-c5",
+      "intent": "adv8-c5.json",
+      "lang": "rs"
+    },
+    {
+      "id": "adv8-rs-c6",
+      "fixture": "adv8-rs-c6",
+      "intent": "adv8-c6.json",
+      "lang": "rs"
+    }
+  ]
+}

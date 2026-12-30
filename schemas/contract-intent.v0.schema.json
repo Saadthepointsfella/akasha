@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/contract-intent.v0.schema.json",
+  "title": "Akasha CHANGE_CONTRACT_OR_SIGNATURE intent v0",
+  "type": "object",
+  "required": ["schemaVersion", "operation", "language", "target", "delta", "expectedRepositoryIdentity"],
+  "properties": {
+    "schemaVersion": {"const": "akasha.patch_intent.v0"},
+    "operation": {"const": "CHANGE_CONTRACT_OR_SIGNATURE"},
+    "language": {"enum": ["rust", "typescript", "python"]},
+    "target": {
+      "type": "object",
+      "required": ["canonicalSymbol"],
+      "properties": {
+        "canonicalSymbol": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "line": {"type": "integer", "minimum": 0},
+        "character": {"type": "integer", "minimum": 0},
+        "container": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "delta": {"$ref": "contract-delta.v0.schema.json"},
+    "callerAdaptation": {
+      "oneOf": [
+        {"type": "object", "required": ["kind", "expression", "position"], "properties": {"kind": {"const": "INSERT_ARGUMENT"}, "expression": {"type": "string", "minLength": 1}, "position": {"type": "integer", "minimum": 0}}, "additionalProperties": false},
+        {"type": "object", "required": ["kind", "position", "expectedExpression"], "properties": {"kind": {"const": "REMOVE_ARGUMENT"}, "position": {"type": "integer", "minimum": 0}, "expectedExpression": {"type": "string", "minLength": 1}}, "additionalProperties": false},
+        {"type": "object", "required": ["kind", "order", "beforeExpressions", "afterExpressions"], "properties": {"kind": {"const": "REORDER_ARGUMENTS"}, "order": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0}, "uniqueItems": true}, "beforeExpressions": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "afterExpressions": {"type": "array", "minItems": 1, "items": {"type": "string"}}}, "additionalProperties": false},
+        {"type": "object", "required": ["kind"], "properties": {"kind": {"const": "NO_CALL_EDIT"}}, "additionalProperties": false}
+      ]
+    },
+    "expectedRepositoryIdentity": {
+      "type": "object",
+      "required": ["commit", "tree"],
+      "properties": {"commit": {"type": "string", "minLength": 1}, "tree": {"type": "string", "minLength": 1}},
+      "additionalProperties": false
+    },
+    "operationDetails": {"type": "object"},
+    "intentSha256": {"type": "string", "pattern": "^[0-9A-F]{64}$"}
+  },
+  "additionalProperties": false
+}

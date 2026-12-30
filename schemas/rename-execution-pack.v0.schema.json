@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/rename-execution-pack.v0.schema.json",
+  "title": "Akasha Rename Execution Pack v0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schemaVersion", "operationFamily", "language", "target", "candidateUniverse", "nodes", "operationState", "rawRecipes", "executionReadiness", "validation", "packSha256"],
+  "properties": {
+    "schemaVersion": {"const": "akasha.rename_execution_pack.v0"},
+    "operationFamily": {"const": "RENAME_SYMBOL"},
+    "language": {"enum": ["typescript", "python"]},
+    "target": {"type": "object", "required": ["canonicalSymbol", "path"]},
+    "candidateUniverse": {"type": "object"},
+    "nodes": {"type": "array", "items": {"type": "object", "required": ["candidateId", "status"]}},
+    "operationState": {
+      "type": "object",
+      "required": ["from", "to", "aggregate", "counts"],
+      "properties": {"aggregate": {"enum": ["RENAME_REQUIRED", "NO_OP_ALREADY_RENAMED"]}}
+    },
+    "rawRecipes": {"type": "array", "items": {"type": "object"}},
+    "executionReadiness": {"type": "object"},
+    "validation": {"type": "object"},
+    "packSha256": {"type": "string", "pattern": "^[0-9A-F]{64}$"}
+  }
+}

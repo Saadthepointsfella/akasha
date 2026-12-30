@@ -1,0 +1,1 @@
+{"operation":"API_CALL_PATTERN_MIGRATION","target":{"kind":"SYMBOL_QUERY","path":"pkg/events.py","symbolName":"pkg.events.emit"},"migration":{"kind":"REORDER_POSITIONAL_2","oldRoles":["event_name","payload"],"newRoles":["payload","event_name"]}}

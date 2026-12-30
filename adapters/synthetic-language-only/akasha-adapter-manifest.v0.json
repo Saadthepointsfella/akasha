@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "akasha.adapter_manifest.v0",
+  "adapterId": "synthetic-language-only",
+  "displayName": "Synthetic language-only fixture",
+  "slot": "fixture",
+  "status": "fixture",
+  "producerKind": "synthetic_fixture",
+  "frameworkSpecificProducer": false,
+  "rendererFrameworkAgnostic": true,
+  "consumes": [
+    "synthetic_file_inventory",
+    "synthetic_module_edges"
+  ],
+  "produces": [
+    "file_tiles",
+    "module_edges",
+    "build_manifest"
+  ],
+  "claimSemantics": {
+    "partialExtraction": true,
+    "canPresentAsCompleteGraph": false,
+    "notRuntimeLineage": true,
+    "notSafeEditGraph": true,
+    "notSecurityVerdict": true
+  }
+}

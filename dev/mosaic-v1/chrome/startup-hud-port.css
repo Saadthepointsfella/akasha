@@ -1,0 +1,556 @@
+@font-face {
+  font-family: "Yatra One";
+  src: url("./yatra-one.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 100%;
+}
+
+:root {
+  --ak-font-display: "Yatra One", "EB Garamond", serif;
+  --ak-port-surface: linear-gradient(180deg, rgba(68, 2, 0, .92), rgba(27, 1, 0, .94));
+  --ak-port-surface-deep: linear-gradient(145deg, rgba(40, 2, 1, .97), rgba(15, 1, 1, .98));
+  --ak-port-line: rgba(217, 175, 85, .42);
+  --ak-port-line-soft: rgba(217, 175, 85, .15);
+  --ak-port-line-peak: rgba(244, 217, 138, .72);
+  --ak-port-glow: rgba(217, 175, 85, .22);
+  --ak-port-shadow: rgba(0, 0, 0, .62);
+  --ak-port-radius: 6px;
+  --ak-port-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes akHudEmerge {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes akHudGoldBreath {
+  0%, 100% { opacity: .55; filter: drop-shadow(0 0 2px rgba(217, 175, 85, .16)); }
+  50% { opacity: .9; filter: drop-shadow(0 0 7px rgba(217, 175, 85, .32)); }
+}
+
+/* The canvas owns startup. The existing HUD resolves only when the real renderer assembly settles. */
+#overlay-layer {
+  opacity: 1;
+  transform: none;
+  transition: opacity .72s var(--ak-port-ease), transform .72s var(--ak-port-ease);
+  will-change: opacity, transform;
+}
+
+html[data-akasha-startup="loading"] #overlay-layer,
+html[data-akasha-startup="assembling"] #overlay-layer {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+
+html[data-akasha-startup="settled"] #overlay-layer,
+html[data-akasha-startup="error"] #overlay-layer {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+/* Startup field: crossed diamond lattice, vignette, and quiet radial construction. */
+#akasha-shell {
+  isolation: isolate;
+  background:
+    radial-gradient(110% 100% at 54% 42%, rgba(78, 15, 11, .68), rgba(26, 0, 0, .96) 68%),
+    #1a0000;
+}
+
+#bg-texture {
+  opacity: 1;
+  mix-blend-mode: normal;
+  overflow: hidden;
+  background:
+    linear-gradient(45deg, transparent 48.8%, rgba(217, 175, 85, .028) 49.4%, rgba(217, 175, 85, .028) 50.6%, transparent 51.2%) 0 0 / 54px 54px,
+    linear-gradient(-45deg, transparent 48.8%, rgba(217, 175, 85, .024) 49.4%, rgba(217, 175, 85, .024) 50.6%, transparent 51.2%) 0 0 / 54px 54px,
+    radial-gradient(circle at 72% 30%, rgba(244, 217, 138, .055), transparent 26%),
+    radial-gradient(circle at 28% 72%, rgba(93, 34, 44, .2), transparent 30%);
+}
+
+#bg-texture::before,
+#bg-texture::after {
+  content: "";
+  position: absolute;
+  width: min(64vw, 760px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: .34;
+  background:
+    radial-gradient(circle, transparent 0 12%, rgba(217, 175, 85, .15) 12.2% 12.45%, transparent 12.7% 23%, rgba(217, 175, 85, .12) 23.2% 23.45%, transparent 23.7% 35%, rgba(217, 175, 85, .1) 35.2% 35.45%, transparent 35.7% 48%, rgba(217, 175, 85, .085) 48.2% 48.45%, transparent 48.7% 61%, rgba(217, 175, 85, .075) 61.2% 61.45%, transparent 61.7%),
+    repeating-conic-gradient(from 22.5deg, rgba(217, 175, 85, .08) 0 .55deg, transparent .65deg 15deg);
+  mask-image: radial-gradient(circle, #000 0 64%, transparent 76%);
+}
+
+#bg-texture::before { left: -23%; bottom: -48%; }
+#bg-texture::after { right: -26%; top: -52%; transform: rotate(11deg); opacity: .26; }
+
+/* Shell hierarchy: each major surface uses the startup's outer line, inset line, and deep shadow. */
+.ak-topbar,
+#hud-stack,
+#map-strip,
+#chat-dock,
+#panel,
+#details-panel,
+#legend-drawer,
+#state-card,
+#presence-grid,
+#dev-drawer,
+#dev-hud,
+#dark-tray {
+  border-color: var(--ak-port-line);
+  background: var(--ak-port-surface);
+  box-shadow:
+    0 16px 44px var(--ak-port-shadow),
+    inset 0 0 0 1px rgba(244, 217, 138, .045),
+    inset 0 0 30px rgba(93, 34, 44, .16);
+}
+
+.ak-topbar {
+  background:
+    linear-gradient(90deg, rgba(244, 217, 138, .07), transparent 18%, transparent 82%, rgba(244, 217, 138, .045)),
+    linear-gradient(180deg, rgba(72, 4, 1, .97), rgba(42, 1, 0, .94));
+  border-bottom: 1px solid rgba(217, 175, 85, .5);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, .42),
+    inset 0 -1px 0 rgba(244, 217, 138, .09);
+  animation: akHudEmerge .66s var(--ak-port-ease) both;
+}
+
+.ak-topbar::before,
+.ak-topbar::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border: 1px solid rgba(244, 217, 138, .5);
+  background: #420300;
+  box-shadow: 0 0 9px rgba(217, 175, 85, .2);
+}
+
+.ak-topbar::before { left: 31px; }
+.ak-topbar::after { right: 31px; }
+
+.ak-logo {
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(0 0 7px rgba(217, 175, 85, .24));
+  animation: akHudGoldBreath 5.2s ease-in-out infinite;
+}
+
+.ak-brand-name {
+  font-family: var(--ak-font-display);
+  font-size: 25px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--ak-text);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .5);
+}
+
+.ak-render-label,
+.ak-core-sub,
+.ak-nav-section-label,
+.ak-prov-row,
+.ak-status-row,
+.ak-env-field,
+#map-strip,
+#chat-dock {
+  font-family: var(--ak-font-mono);
+}
+
+.ak-core-title,
+.panel-title,
+#panel.ak-details-panel-v1 .panel-title,
+#state-card .state-title,
+#legend-drawer .ld-head,
+#presence-grid .pg-h,
+.dev-title {
+  font-family: var(--ak-font-display);
+  font-weight: 400;
+  letter-spacing: .015em;
+  text-transform: lowercase;
+  color: var(--ak-text);
+}
+
+.ak-render-label {
+  letter-spacing: .12em;
+  color: rgba(217, 175, 85, .72);
+}
+
+.ak-separator {
+  height: 24px;
+  background: linear-gradient(180deg, transparent, rgba(244, 217, 138, .55), transparent);
+}
+
+/* Search and controls reuse the opening's framed rounded rectangles rather than pills. */
+.ak-search {
+  position: relative;
+  min-width: 210px;
+  border-radius: var(--ak-port-radius);
+  border-color: rgba(217, 175, 85, .38);
+  background: linear-gradient(180deg, rgba(26, 0, 0, .72), rgba(18, 0, 0, .56));
+  box-shadow: inset 0 0 0 1px rgba(244, 217, 138, .035);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.ak-search:focus-within {
+  border-color: var(--ak-port-line-peak);
+  background: rgba(26, 0, 0, .9);
+  box-shadow: inset 0 0 0 1px rgba(244, 217, 138, .08), 0 0 16px rgba(217, 175, 85, .13);
+}
+
+.ak-icon-button,
+#legend-btn,
+#hud-stack #left-diagnostics,
+#chat-toggle,
+#strip-variant,
+#chat-send,
+#chat-stop,
+#chat-backend,
+#rescan-btn,
+#root-pending,
+#chat-context,
+#chat-retry,
+#map-strip #all-edges-btn,
+#lens-bar button,
+#toggles button,
+.cl-show-all,
+.cl-cite,
+.ak-op-action,
+.ak-op-status,
+.ak-op-count,
+.ak-op-step summary {
+  border-radius: 4px;
+  border: 1px solid rgba(217, 175, 85, .35);
+  background:
+    linear-gradient(135deg, rgba(217, 175, 85, .055), transparent 42%),
+    rgba(27, 1, 0, .48);
+  box-shadow: inset 0 0 0 1px rgba(244, 217, 138, .025);
+  transition: color .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+
+.ak-icon-button {
+  border-radius: 5px;
+  border-color: rgba(217, 175, 85, .22);
+}
+
+.ak-icon-button:hover,
+#legend-btn:hover,
+#hud-stack #left-diagnostics:hover,
+#chat-toggle:hover,
+#strip-variant:hover,
+#chat-send:hover:not(:disabled),
+#chat-stop:hover,
+#lens-bar button:hover,
+#toggles button:hover,
+.cl-show-all:hover,
+.cl-cite:hover,
+.ak-op-action:hover {
+  color: var(--ak-gold-bright);
+  border-color: var(--ak-port-line-peak);
+  background: rgba(94, 52, 23, .36);
+  box-shadow: inset 0 0 0 1px rgba(244, 217, 138, .07), 0 0 12px rgba(217, 175, 85, .11);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible {
+  outline: 1px solid var(--ak-gold-bright);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px rgba(217, 175, 85, .13);
+}
+
+/* Metadata plate. */
+#hud-stack {
+  border-radius: var(--ak-port-radius);
+  border-color: rgba(217, 175, 85, .36);
+  padding: 7px 11px 7px 18px;
+  background:
+    linear-gradient(90deg, rgba(93, 34, 44, .24), transparent 25%),
+    var(--ak-port-surface-deep);
+  animation: akHudEmerge .7s var(--ak-port-ease) .12s both;
+}
+
+#hud-stack::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translateY(-50%) rotate(45deg);
+  background: linear-gradient(135deg, var(--ak-gold-bright), var(--ak-gold-dim));
+  box-shadow: 0 0 9px var(--ak-port-glow);
+}
+
+#hud-rows {
+  gap: 3px;
+  border-left: 1px solid rgba(217, 175, 85, .13);
+  padding-left: 9px;
+}
+
+.ak-prov-row { color: rgba(211, 194, 179, .6); }
+.ak-status-row { color: rgba(211, 194, 179, .78); }
+.ak-hdot { color: var(--ak-gold-dim); opacity: .72; }
+#prov-files, #prov-repo, #prov-commit, #st-tiers { color: rgba(244, 217, 138, .77); }
+#details-btn { color: var(--ak-gold); }
+
+/* Left conversation column becomes part of the same constructed shell. */
+#chat-dock {
+  overflow: hidden;
+  border-right-color: rgba(217, 175, 85, .45);
+  background:
+    linear-gradient(45deg, transparent 48.8%, rgba(217, 175, 85, .018) 49.4%, rgba(217, 175, 85, .018) 50.6%, transparent 51.2%) 0 0 / 42px 42px,
+    linear-gradient(-45deg, transparent 48.8%, rgba(217, 175, 85, .015) 49.4%, rgba(217, 175, 85, .015) 50.6%, transparent 51.2%) 0 0 / 42px 42px,
+    radial-gradient(circle at 24% 23%, rgba(93, 34, 44, .24), transparent 38%),
+    linear-gradient(145deg, rgba(43, 3, 2, .985), rgba(13, 1, 1, .985));
+  box-shadow:
+    8px 0 32px rgba(0, 0, 0, .48),
+    inset -1px 0 0 rgba(244, 217, 138, .07),
+    inset 0 0 54px rgba(68, 2, 0, .22);
+  animation: akHudEmerge .72s var(--ak-port-ease) .06s both;
+}
+
+#chat-dock::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: .25;
+  background:
+    radial-gradient(circle, transparent 0 22%, rgba(217, 175, 85, .23) 22.3% 22.7%, transparent 23% 42%, rgba(217, 175, 85, .18) 42.3% 42.7%, transparent 43% 61%, rgba(217, 175, 85, .13) 61.3% 61.7%, transparent 62%),
+    repeating-conic-gradient(from 45deg, rgba(217, 175, 85, .15) 0 .8deg, transparent 1deg 30deg);
+  mask-image: radial-gradient(circle, #000, transparent 74%);
+}
+
+#chat-dock > * { position: relative; z-index: 1; }
+
+#chat-topline {
+  min-height: 38px;
+  border-bottom-color: rgba(217, 175, 85, .26);
+  background: linear-gradient(90deg, rgba(68, 2, 0, .42), rgba(26, 0, 0, .25));
+  box-shadow: inset 0 -1px 0 rgba(244, 217, 138, .035);
+}
+
+#chat-topline::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--ak-gold-dim);
+  opacity: .65;
+}
+
+#chat-thread-title { color: var(--ak-gold-bright); }
+#chat-backend { color: var(--ak-gold); }
+
+#chat-stream {
+  background: linear-gradient(180deg, rgba(26, 0, 0, .12), transparent 30%);
+}
+
+#chat-inputrow {
+  border-top-color: rgba(217, 175, 85, .28);
+  background: linear-gradient(180deg, rgba(68, 2, 0, .18), rgba(15, 1, 1, .72));
+}
+
+#chat-input {
+  border-radius: 5px;
+  border-color: rgba(217, 175, 85, .3);
+  background: rgba(18, 0, 0, .72);
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, .34);
+}
+
+#chat-input:focus {
+  border-color: rgba(244, 217, 138, .66);
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, .34), 0 0 14px rgba(217, 175, 85, .1);
+}
+
+#chat-send,
+#chat-stop {
+  padding: 7px 14px;
+}
+
+/* Viewport controls become one quiet technical plate. */
+#map-strip {
+  border-radius: var(--ak-port-radius);
+  border-color: rgba(217, 175, 85, .3);
+  padding: 4px 8px;
+  opacity: .76;
+  background:
+    linear-gradient(90deg, rgba(93, 34, 44, .2), transparent 26%),
+    rgba(15, 1, 1, .78);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, .32),
+    inset 0 0 0 1px rgba(244, 217, 138, .04);
+  animation: akHudEmerge .72s var(--ak-port-ease) .2s both;
+}
+
+#map-strip:hover,
+#map-strip:focus-within {
+  opacity: .98;
+  background: rgba(15, 1, 1, .94);
+  border-color: rgba(217, 175, 85, .5);
+}
+
+#map-strip #views {
+  border-radius: 4px;
+  border-color: rgba(217, 175, 85, .34);
+  box-shadow: inset 0 0 0 1px rgba(244, 217, 138, .025);
+}
+
+#map-strip #views button {
+  position: relative;
+  color: rgba(211, 194, 179, .62);
+  border-right-color: rgba(217, 175, 85, .18);
+  background: rgba(26, 0, 0, .28);
+  transition: color .16s ease, background .16s ease;
+}
+
+#map-strip #views button.active {
+  color: var(--ak-gold-bright);
+  background: linear-gradient(180deg, rgba(217, 175, 85, .2), rgba(94, 52, 23, .28));
+  box-shadow: inset 0 -2px 0 rgba(244, 217, 138, .7), inset 0 0 12px rgba(217, 175, 85, .08);
+}
+
+#map-strip #views button.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--ak-gold-bright);
+  box-shadow: 0 0 7px rgba(244, 217, 138, .42);
+}
+
+#projection-mode,
+#ak-quality-rung,
+#root-switcher {
+  border-radius: 4px;
+  border: 1px solid rgba(217, 175, 85, .35);
+  color: rgba(244, 217, 138, .82);
+  background: #240201;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, .32);
+}
+
+.ms-sep {
+  background: linear-gradient(180deg, transparent, rgba(244, 217, 138, .5), transparent);
+}
+
+#ms-info {
+  border-radius: 3px;
+  background: linear-gradient(135deg, rgba(217, 175, 85, .1), rgba(26, 0, 0, .52));
+}
+
+/* Drawers, inspector, status, and operation cards use the same plate construction. */
+#legend-drawer,
+#panel,
+#details-panel {
+  background:
+    linear-gradient(145deg, rgba(42, 2, 1, .985), rgba(12, 1, 1, .99));
+  border-color: rgba(217, 175, 85, .46);
+  box-shadow:
+    -16px 0 48px rgba(0, 0, 0, .58),
+    inset 1px 0 0 rgba(244, 217, 138, .06),
+    inset 0 0 48px rgba(68, 2, 0, .2);
+}
+
+#legend-drawer .ld-head,
+.panel-head,
+#panel.ak-details-panel-v1 .panel-head {
+  position: relative;
+  border-bottom: 1px solid rgba(217, 175, 85, .3);
+  padding-bottom: 10px;
+}
+
+#legend-drawer .ld-head::after,
+.panel-head::after,
+#panel.ak-details-panel-v1 .panel-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--ak-gold-bright), var(--ak-gold-dim));
+  box-shadow: 0 0 8px var(--ak-port-glow);
+}
+
+.panel-card,
+.metric,
+#panel.ak-details-panel-v1 .akdp-zone,
+#panel.ak-details-panel-v1 .akdp-hero,
+#panel.ak-details-panel-v1 .akdp-disclosure,
+.ak-operation-card {
+  border-radius: 5px;
+  border: 1px solid rgba(217, 175, 85, .28);
+  background:
+    linear-gradient(145deg, rgba(93, 34, 44, .16), transparent 42%),
+    rgba(24, 1, 1, .62);
+  box-shadow: inset 0 0 0 1px rgba(244, 217, 138, .025), inset 0 0 22px rgba(0, 0, 0, .22);
+}
+
+.ak-operation-card {
+  border-color: rgba(217, 175, 85, .4);
+}
+
+#state-card,
+#banner,
+#coverage-banner {
+  border-radius: 5px;
+  background:
+    linear-gradient(90deg, rgba(93, 34, 44, .24), transparent 36%),
+    rgba(25, 1, 1, .88);
+  box-shadow: inset 0 0 0 1px rgba(244, 217, 138, .04), 0 14px 38px rgba(0, 0, 0, .36);
+}
+
+#gap-tip,
+#e7-tip,
+#e7-search {
+  border-radius: 5px !important;
+  border-color: rgba(217, 175, 85, .48) !important;
+  background: linear-gradient(145deg, rgba(42, 2, 1, .98), rgba(12, 1, 1, .98)) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(244, 217, 138, .04) !important;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 1px;
+  background: linear-gradient(180deg, var(--ak-gold-dim), rgba(94, 52, 23, .72));
+}
+
+::-webkit-scrollbar-thumb:hover { background: var(--ak-gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  #overlay-layer {
+    transition: none;
+    transform: none;
+  }
+
+  .ak-topbar,
+  #chat-dock,
+  #hud-stack,
+  #map-strip,
+  .ak-logo {
+    animation: none;
+  }
+
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+  }
+}

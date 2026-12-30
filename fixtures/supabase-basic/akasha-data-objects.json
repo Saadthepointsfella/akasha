@@ -1,0 +1,26 @@
+[
+  {
+    "object_kind": "table",
+    "schema_name": "public",
+    "object_name": "users",
+    "qualified_name": "public.users"
+  },
+  {
+    "object_kind": "table",
+    "schema_name": "public",
+    "object_name": "orders",
+    "qualified_name": "public.orders"
+  },
+  {
+    "object_kind": "table",
+    "schema_name": "audit",
+    "object_name": "logs",
+    "qualified_name": "audit.logs"
+  },
+  {
+    "object_kind": "function",
+    "schema_name": "public",
+    "object_name": "get_user",
+    "qualified_name": "public.get_user"
+  }
+]

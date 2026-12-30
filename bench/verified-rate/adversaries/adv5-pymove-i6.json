@@ -1,0 +1,1 @@
+{"operation":"MOVE_SYMBOL_OR_FILE","target":{"kind":"SYMBOL_QUERY","path":"pkg/money.py","symbolName":"render","line1Based":10},"destination":"pkg/money_moved.py"}

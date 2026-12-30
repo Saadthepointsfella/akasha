@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/candidate-universe.v1.schema.json",
+  "title": "Akasha operation-specific candidate universe v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "universeId", "operationFamily", "targetSemanticId", "builder", "construction", "candidates", "accounting", "accountingValid", "reconciled", "state", "providerDisagreements", "universeSha256"],
+  "properties": {
+    "schemaVersion": { "const": "akasha.candidate_universe.v1" },
+    "universeId": { "type": "string", "minLength": 1 },
+    "operationFamily": { "type": "string", "minLength": 1 },
+    "targetSemanticId": { "type": "string", "minLength": 1 },
+    "builder": { "type": "string", "minLength": 1 },
+    "construction": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidateSources", "independentOfProviderResults", "completeForOperation"],
+      "properties": {
+        "candidateSources": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "independentOfProviderResults": { "const": true },
+        "completeForOperation": { "type": "boolean" }
+      }
+    },
+    "candidates": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": true,
+        "required": ["candidateId", "path", "span", "syntacticKind", "semanticEvidence", "negativeEvidence", "ownershipEvidence", "status", "reason", "providerDisagreement"],
+        "properties": {
+          "candidateId": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 },
+          "span": { "type": "object" },
+          "syntacticKind": { "type": "string", "minLength": 1 },
+          "semanticEvidence": { "type": "array" },
+          "negativeEvidence": { "type": "array" },
+          "ownershipEvidence": { "type": "array" },
+          "status": { "enum": ["MUST_CHANGE", "DO_NOT_TOUCH", "UNKNOWN"] },
+          "reason": { "type": "string", "minLength": 1 },
+          "providerDisagreement": { "type": "boolean" }
+        }
+      }
+    },
+    "accounting": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidateCount", "mustChange", "doNotTouch", "unknown"],
+      "properties": {
+        "candidateCount": { "type": "integer", "minimum": 1 },
+        "mustChange": { "type": "integer", "minimum": 0 },
+        "doNotTouch": { "type": "integer", "minimum": 0 },
+        "unknown": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "accountingValid": { "type": "boolean" },
+    "reconciled": { "type": "boolean" },
+    "state": { "enum": ["UNIVERSE_NOT_BUILT", "UNIVERSE_PARTIAL", "UNIVERSE_RECONCILED_WITH_UNKNOWN", "UNIVERSE_RECONCILED_COMPLETE"] },
+    "providerDisagreements": { "type": "integer", "minimum": 0 },
+    "migrationStateAccounting": {
+      "type": "object", "additionalProperties": false,
+      "required": ["semanticTargetMembers", "oldShapeMembers", "alreadyCompliantMembers", "unknownStateMembers", "dntMembers", "membershipUnknownMembers", "textualEdits", "targetStateSumValid", "candidatePartitionValid"],
+      "properties": {
+        "semanticTargetMembers": { "type": "integer", "minimum": 0 },
+        "oldShapeMembers": { "type": "integer", "minimum": 0 },
+        "alreadyCompliantMembers": { "type": "integer", "minimum": 0 },
+        "unknownStateMembers": { "type": "integer", "minimum": 0 },
+        "dntMembers": { "type": "integer", "minimum": 0 },
+        "membershipUnknownMembers": { "type": "integer", "minimum": 0 },
+        "textualEdits": { "type": "integer", "minimum": 0 },
+        "targetStateSumValid": { "type": "boolean" },
+        "candidatePartitionValid": { "type": "boolean" }
+      }
+    },
+    "universeSha256": { "type": "string", "pattern": "^[0-9A-F]{64}$" }
+  }
+}

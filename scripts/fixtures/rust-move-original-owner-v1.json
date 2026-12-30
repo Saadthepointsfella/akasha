@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "akasha.rust_move_owner_fixture.v1",
+  "provenance": "Byte-exact retained rc5-public-boundary-completion-v1/fixtures/rust-move-module-owner; post-defect conformance, not independent efficacy.",
+  "filesBase64": {
+    "src/lib.rs": "cHViIG1vZCBsZWdhY3lfc2VydmljZTsKcHViIG1vZCBvdGhlcjsKCnVzZSBjcmF0ZTo6bGVnYWN5X3NlcnZpY2U6OkF1ZGl0U2VydmljZTsKCnB1YiBmbiByb290X3ZhbHVlKCkgLT4gdTggeyBBdWRpdFNlcnZpY2U6OnZhbHVlKCkgfQoKI1tjZmcodGVzdCldCm1vZCB0ZXN0cyB7CiAgICAjW3Rlc3RdCiAgICBmbiBkaXN0aW5jdF9vd25lcnMoKSB7CiAgICAgICAgYXNzZXJ0X2VxIShjcmF0ZTo6cm9vdF92YWx1ZSgpLCAxKTsKICAgICAgICBhc3NlcnRfZXEhKGNyYXRlOjpvdGhlcjo6bG9jYWxfdmFsdWUoKSwgMik7CiAgICB9Cn0K",
+    "Cargo.toml": "W3BhY2thZ2VdCm5hbWUgPSAicmM1LW1vdmUtb3duZXItcmVwcm8iCnZlcnNpb24gPSAiMC4wLjAiCmVkaXRpb24gPSAiMjAyMSIKCltsaWJdCnBhdGggPSAic3JjL2xpYi5ycyIK",
+    "src/legacy_service.rs": "cHViIHN0cnVjdCBBdWRpdFNlcnZpY2U7CmltcGwgQXVkaXRTZXJ2aWNlIHsgcHViIGZuIHZhbHVlKCkgLT4gdTggeyAxIH0gfQo=",
+    "src/other/mod.rs": "cHViIG1vZCBsZWdhY3lfc2VydmljZTsKdXNlIHNlbGY6OmxlZ2FjeV9zZXJ2aWNlOjpBdWRpdFNlcnZpY2U7CgpwdWIgZm4gbG9jYWxfdmFsdWUoKSAtPiB1OCB7IEF1ZGl0U2VydmljZTo6dmFsdWUoKSB9Cg==",
+    "src/other/legacy_service.rs": "cHViIHN0cnVjdCBBdWRpdFNlcnZpY2U7CmltcGwgQXVkaXRTZXJ2aWNlIHsgcHViIGZuIHZhbHVlKCkgLT4gdTggeyAyIH0gfQo="
+  }
+}

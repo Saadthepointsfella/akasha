@@ -1,0 +1,19 @@
+{
+  "name": "tomli",
+  "version": "2.2.1",
+  "license": "MIT",
+  "upstream": "https://github.com/hukkin/tomli",
+  "metadata": "https://pypi.org/pypi/tomli/2.2.1/json",
+  "wheel": "tomli-2.2.1-py3-none-any.whl",
+  "wheelSha256": "CB55C73C5F4408779D0CF3EEF9F762B9C9F147A77DE7B258BEF0A5628ADC85CC",
+  "requiresPython": ">=3.8",
+  "reason": "Preserve Akasha Python >=3.10 support for source-only Cargo TOML parsing when stdlib tomllib is absent.",
+  "modifications": "None to upstream parser files. Added this pin metadata; namespace is _akasha_vendor.tomli.",
+  "review": "Four source modules reviewed: stdlib-only parsing of supplied strings/streams; no network, process execution, environment discovery or filesystem writes; explicit malformed/duplicate-key errors. MIT license retained. No semantic ownership facts are supplied by this dependency.",
+  "sourceSha256": {
+    "__init__.py": "3E1370FDEC8B81D9FB31C27A9EB00DF32226DDD5C2EF9BEBD6C546555C034A90",
+    "_parser.py": "F70F0B1B48C1EDFC26659581D2F5576DE7A30C7725E00348271076B1C1270E50",
+    "_re.py": "B21E2C0434603BDE0A259C0D22B81D73257FA906ACB79D18BF3380506A510CA0",
+    "_types.py": "F864C6D9552A929C7032ACE654EE05EF26CA75D21B027B801D77E65907138B74"
+  }
+}

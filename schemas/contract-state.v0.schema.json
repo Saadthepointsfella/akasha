@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/contract-state.v0.schema.json",
+  "title": "Akasha Contract operation state v0",
+  "type": "string",
+  "enum": ["NEEDS_CONTRACT_CHANGE", "NEEDS_CALL_ADAPTATION", "ALREADY_COMPLIANT", "SEMANTIC_NO_TEXT", "UNKNOWN_CONTRACT_STATE", "NOT_TARGET_CONTRACT"]
+}

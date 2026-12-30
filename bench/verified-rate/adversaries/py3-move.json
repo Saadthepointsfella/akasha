@@ -1,0 +1,1 @@
+{"operation":"MOVE_SYMBOL_OR_FILE","target":{"kind":"SYMBOL_QUERY","path":"pkg/core.py","symbolName":"pkg.core.compute"},"destination":"pkg/newcore.py"}

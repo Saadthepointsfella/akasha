@@ -1,0 +1,178 @@
+{
+  "repository": "lennart-k/rustical",
+  "questions": [
+    {
+      "id": "rustical-flow",
+      "type": "flow",
+      "question": "How does signing in through an OpenID Connect provider work from start to finish? Cover what is remembered before the browser is sent to the provider, what is checked and fetched when it comes back, which settings can refuse the login, what happens to the user's account and to new and existing memberships (including for a first-time user), and how the browser ends up logged in and on which page.",
+      "requiredFunctions": [
+        {
+          "name": "route_post_oidc",
+          "file": "crates/oidc/src/routes.rs",
+          "line": 74
+        },
+        {
+          "name": "route_get_oidc_callback",
+          "file": "crates/oidc/src/routes.rs",
+          "line": 179
+        },
+        {
+          "name": "resolve_oidc_callback",
+          "file": "crates/oidc/src/routes.rs",
+          "line": 126
+        },
+        {
+          "name": "OidcUserStore.ensure_user",
+          "file": "crates/frontend/src/oidc_user_store.rs",
+          "line": 26
+        }
+      ],
+      "requiredFacts": [
+        "Starting the login creates a CSRF state, a nonce and a PKCE verifier, stores them in the session, and redirects the browser to the provider's authorization URL.",
+        "The callback takes that stored state out of the session, requires the returned state to match it, exchanges the code using the PKCE verifier, checks the ID token against the nonce, and reads the user id and groups from the provider's user-info response.",
+        "The login is refused if a required group is configured and the user is not in it, or if the user does not exist yet and sign-up is not allowed.",
+        "A missing user is created as a principal, and memberships mapped from the provider's groups are added while existing memberships are never removed.",
+        "At the end the user id is written into the session and the browser is redirected to the requested page if it is on the same origin, otherwise to the default page."
+      ]
+    },
+    {
+      "id": "rustical-locate",
+      "type": "locate",
+      "question": "Contacts' birthdays show up as events in a generated birthday calendar. Where is a contact's birthday turned into a calendar event, and where are those events collected when that calendar's contents are listed? Say how the event repeats, what happens when the birthday has no year, and how the generated calendar is matched to its address book.",
+      "requiredFunctions": [
+        {
+          "name": "AddressObject.get_significant_date_object",
+          "file": "crates/ical/src/address_object.rs",
+          "line": 61
+        },
+        {
+          "name": "AddressObject.get_birthday_object",
+          "file": "crates/ical/src/address_object.rs",
+          "line": 161
+        },
+        {
+          "name": "SqliteAddressbookStore.get_objects",
+          "file": "crates/store_sqlite/src/addressbook_store/birthday_calendar.rs",
+          "line": 339
+        }
+      ],
+      "requiredFacts": [
+        "The contact's BDAY date is passed to a shared helper that builds an event repeating every year (RRULE FREQ=YEARLY).",
+        "When the birthday has no year, the event starts in 1900 and the year is left out of the event's title.",
+        "Listing the calendar strips the birthday prefix (BIRTHDAYS_PREFIX) from the calendar id to get the address book id, loads that address book's contacts, and adds a birthday event for each contact that has one."
+      ]
+    },
+    {
+      "id": "rustical-impact",
+      "type": "impact",
+      "question": "Suppose the web frontend's `generate_app_token` is changed so that the tokens it makes can contain an underscore. For which way of getting an app token would logging in with such a token stop working, for which would it keep working, and why?",
+      "requiredFunctions": [
+        {
+          "name": "generate_app_token",
+          "file": "crates/frontend/src/routes/app_token.rs",
+          "line": 18
+        },
+        {
+          "name": "route_post_app_token",
+          "file": "crates/frontend/src/routes/app_token.rs",
+          "line": 43
+        },
+        {
+          "name": "post_nextcloud_flow",
+          "file": "crates/frontend/src/nextcloud_login/routes.rs",
+          "line": 152
+        },
+        {
+          "name": "AuthenticationProvider.validate_app_token",
+          "file": "crates/store/src/auth/mod.rs",
+          "line": 53
+        }
+      ],
+      "requiredFacts": [
+        "Validation splits the submitted token at its first underscore, treats the left part as the start of a token id, and checks only the right part against the stored hash.",
+        "Tokens given out by the Nextcloud login flow stop working when they contain an underscore, because they are handed out without a token id in front, so the split cuts the token itself.",
+        "Tokens created from the web page's app token form keep working, because they are returned as the first four characters of the token id, an underscore and then the token, so the first underscore is still the separator."
+      ]
+    },
+    {
+      "id": "rustical-trace",
+      "type": "trace",
+      "question": "A CalDAV client sends DELETE for one event in an ordinary (not generated) calendar. Trace the calls from `axum_route_delete` to `log_object_operation`, in order. Include how the store that handles the calendar is chosen, and say what the last function writes.",
+      "requiredFunctions": [
+        {
+          "name": "axum_route_delete",
+          "file": "crates/dav/src/resource/methods/delete.rs",
+          "line": 10
+        },
+        {
+          "name": "route_delete",
+          "file": "crates/dav/src/resource/methods/delete.rs",
+          "line": 39
+        },
+        {
+          "name": "CalendarObjectResourceService.delete_resource",
+          "file": "crates/caldav/src/calendar_object/service.rs",
+          "line": 76
+        },
+        {
+          "name": "CombinedCalendarStore.delete_object",
+          "file": "crates/store/src/combined_calendar_store.rs",
+          "line": 207
+        },
+        {
+          "name": "CombinedCalendarStore.store_for_id",
+          "file": "crates/store/src/combined_calendar_store.rs",
+          "line": 37
+        },
+        {
+          "name": "SqliteCalendarStore.delete_object",
+          "file": "crates/store_sqlite/src/calendar_store/mod.rs",
+          "line": 1062
+        },
+        {
+          "name": "SqliteCalendarStore.log_object_operation",
+          "file": "crates/store_sqlite/src/calendar_store/mod.rs",
+          "line": 134
+        }
+      ],
+      "requiredFacts": [
+        "The route is axum_route_delete, route_delete, CalendarObjectResourceService's delete_resource, CombinedCalendarStore's delete_object, SqliteCalendarStore's delete_object, then log_object_operation.",
+        "The combined store picks a store by matching the start of the calendar id against registered prefixes and otherwise uses the default store, which is the SQLite calendar store here.",
+        "log_object_operation increases the calendar's sync token by one and inserts a row for the deleted object into the calendar object change log."
+      ]
+    },
+    {
+      "id": "rustical-cause",
+      "type": "cause",
+      "question": "I imported an .ics file into a new calendar. Later I added a few events to the file and imported it into the same calendar again, without sending an Overwrite header. The server answered 409 Conflict, and even the brand-new events are missing. Why does the import fail although the calendar is allowed to exist already, and why are the new events not there?",
+      "requiredFunctions": [
+        {
+          "name": "route_import",
+          "file": "crates/caldav/src/calendar/methods/import.rs",
+          "line": 17
+        },
+        {
+          "name": "SqliteCalendarStore.import_calendar",
+          "file": "crates/store_sqlite/src/calendar_store/mod.rs",
+          "line": 945
+        },
+        {
+          "name": "SqliteCalendarStore.put_object_impl",
+          "file": "crates/store_sqlite/src/calendar_store/mod.rs",
+          "line": 611
+        },
+        {
+          "name": "Overwrite.default",
+          "file": "crates/dav/src/header/overwrite.rs",
+          "line": 27
+        }
+      ],
+      "requiredFacts": [
+        "A missing Overwrite header counts as true, so importing into an existing calendar is allowed and the check for an existing calendar does not cause the error.",
+        "The import always stores each event with overwriting turned off, so it uses a plain INSERT and not a REPLACE, whatever the header says.",
+        "An event that is already in the calendar breaks the table's uniqueness rule, which is turned into an AlreadyExists error and returned as 409 Conflict.",
+        "All events are inserted in one transaction that is only committed at the end, so the failure also rolls back the new events."
+      ]
+    }
+  ]
+}

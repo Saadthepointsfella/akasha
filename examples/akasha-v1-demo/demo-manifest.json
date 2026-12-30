@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "akasha.demo_manifest.v2",
+  "repositoryId": "akasha-v1-demo",
+  "scenarios": ["base", "rename", "move", "contract", "f2", "custom", "unknown"],
+  "publicIntents": {
+    "rename": {
+      "typescript": {"operation":"RENAME_SYMBOL","target":{"kind":"SYMBOL_QUERY","path":"typescript/rename/payment.ts","symbolName":"PaymentProcessor.process"},"newName":"execute"},
+      "python": {"operation":"RENAME_SYMBOL","target":{"kind":"SYMBOL_QUERY","path":"python/rename/payment.py","symbolName":"python.rename.payment.PaymentProcessor.process"},"newName":"execute"},
+      "rust": {"operation":"RENAME_SYMBOL","target":{"kind":"SYMBOL_QUERY","path":"rust/rename/mod.rs","symbolName":"PaymentProcessor::process"},"newName":"execute"}
+    },
+    "move": {
+      "typescript": {"operation":"MOVE_SYMBOL_OR_FILE","target":{"kind":"SYMBOL_QUERY","path":"typescript/move/legacy_service.ts","symbolName":"AuditService"},"destination":"typescript/move/audit_service.ts"},
+      "python": {"operation":"MOVE_SYMBOL_OR_FILE","target":{"kind":"SYMBOL_QUERY","path":"python/move/legacy_service.py","symbolName":"python.move.legacy_service.AuditService"},"destination":"python/move/audit_service.py"},
+      "rust": {"operation":"MOVE_SYMBOL_OR_FILE","target":{"kind":"FILE","path":"rust/legacy_service.rs"},"destination":"rust/audit_service.rs"}
+    },
+    "contract": {
+      "typescript": {"operation":"CHANGE_CONTRACT_OR_SIGNATURE","target":{"kind":"SYMBOL_QUERY","path":"typescript/contract/gateway.ts","symbolName":"PaymentGateway.charge"},"delta":{"kind":"INSERT_PARAMETER","position":0,"parameter":{"name":"ctx","declaration":"ctx: RequestContext"},"callerAdaptation":{"kind":"INSERT_ARGUMENT","position":0,"expression":"ctx"}}},
+      "python": {"operation":"CHANGE_CONTRACT_OR_SIGNATURE","target":{"kind":"SYMBOL_QUERY","path":"python/contract/gateway.py","symbolName":"python.contract.gateway.PaymentGateway.charge"},"delta":{"kind":"INSERT_PARAMETER","position":0,"parameter":{"name":"ctx","declaration":"ctx: RequestContext"},"callerAdaptation":{"kind":"INSERT_ARGUMENT","position":1,"expression":"ctx"}}},
+      "rust": {"operation":"CHANGE_CONTRACT_OR_SIGNATURE","target":{"kind":"SYMBOL_QUERY","path":"rust/contract.rs","symbolName":"PaymentGateway::charge"},"delta":{"kind":"INSERT_PARAMETER","position":0,"parameter":{"name":"ctx","declaration":"ctx: &RequestContext"},"callerAdaptation":{"kind":"INSERT_ARGUMENT","position":1,"expression":"ctx"}}}
+    },
+    "f2": {
+      "typescript": {"operation":"API_CALL_PATTERN_MIGRATION","target":{"kind":"SYMBOL_QUERY","path":"typescript/events.ts","symbolName":"emit","line1Based":2},"migration":{"kind":"REORDER_POSITIONAL_2","oldRoles":["eventName","payload"],"newRoles":["payload","eventName"]}},
+      "python": {"operation":"API_CALL_PATTERN_MIGRATION","target":{"kind":"SYMBOL_QUERY","path":"python/events.py","symbolName":"python.events.emit"},"migration":{"kind":"REORDER_POSITIONAL_2","oldRoles":["event_name","payload"],"newRoles":["payload","event_name"]}},
+      "rust": {"operation":"API_CALL_PATTERN_MIGRATION","target":{"kind":"SYMBOL_QUERY","path":"rust/events.rs","symbolName":"emit","line1Based":1},"migration":{"kind":"REORDER_POSITIONAL_2","oldRoles":["event_name","payload"],"newRoles":["payload","event_name"]}}
+    }
+  },
+  "rename": {
+    "typescript": {"target": {"canonicalSymbol": "PaymentProcessor.process", "path": "typescript/rename/payment.ts", "container": "PaymentProcessor"}, "newName": "execute", "oldName": "process"},
+    "python": {"target": {"canonicalSymbol": "python.rename.payment.PaymentProcessor.process", "path": "python/rename/payment.py", "container": "PaymentProcessor"}, "newName": "execute", "oldName": "process"},
+    "rust": {"target": "rust/rename/mod.rs::PaymentProcessor::process", "newName": "execute", "oldName": "process"}
+  },
+  "move": {
+    "typescript": {"target": "typescript/move/legacy_service.ts::AuditService", "sourcePath": "typescript/move/legacy_service.ts", "destination": "typescript/move/audit_service.ts", "oldModule": "legacy_service", "newModule": "audit_service", "symbol": "AuditService"},
+    "python": {"target": "python.move.legacy_service.AuditService", "sourcePath": "python/move/legacy_service.py", "destination": "python/move/audit_service.py", "oldModule": "python.move.legacy_service", "newModule": "python.move.audit_service", "symbol": "AuditService"},
+    "rust": {"target": "rust/legacy_service.rs::AuditService", "sourcePath": "rust/legacy_service.rs", "destination": "rust/audit_service.rs", "oldModule": "legacy_service", "newModule": "audit_service", "symbol": "AuditService"}
+  },
+  "contract": {
+    "typescript": {"target": {"canonicalSymbol": "PaymentGateway.charge", "path": "typescript/contract/gateway.ts", "container": "PaymentGateway"}, "parameter": {"name": "ctx", "type": "RequestContext", "position": 0}, "callerExpression": "ctx"},
+    "python": {"target": {"canonicalSymbol": "python.contract.gateway.PaymentGateway.charge", "path": "python/contract/gateway.py", "container": "PaymentGateway"}, "parameter": {"name": "ctx", "type": "RequestContext", "position": 0}, "callerExpression": "ctx", "callerPosition": 1},
+    "rust": {"target": {"canonicalSymbol": "PaymentGateway::charge", "path": "rust/contract.rs", "container": "PaymentGateway"}, "parameter": {"name": "ctx", "type": "&RequestContext", "position": 0}, "callerExpression": "ctx", "callerPosition": 1}
+  },
+  "f2": {
+    "typescript": {"targetQuery": {"kind":"SYMBOL_QUERY","path":"typescript/events.ts","symbolName":"emit","line1Based":2}, "migration":{"kind":"REORDER_POSITIONAL_2","oldRoles":["eventName","payload"],"newRoles":["payload","eventName"]}},
+    "python": {"targetQuery": {"kind":"SYMBOL_QUERY","path":"python/events.py","symbolName":"python.events.emit"}, "migration":{"kind":"REORDER_POSITIONAL_2","oldRoles":["event_name","payload"],"newRoles":["payload","event_name"]}},
+    "rust": {"fixtureId":"RUST_F2_PUBLIC_FIXTURE_V2", "targetQuery": {"kind":"SYMBOL_QUERY","path":"rust/events.rs","symbolName":"emit","line1Based":1}, "migration":{"kind":"REORDER_POSITIONAL_2","oldRoles":["event_name","payload"],"newRoles":["payload","event_name"]}}
+  },
+  "customOperation": "normalize-event-dispatch-v3",
+  "optionalComposition": "rename-and-expand-payment-contract",
+  "unknown": {"language": "python", "operation": "RENAME_SYMBOL", "target": {"canonicalSymbol": "python.unknown_refusal.process", "path": "python/unknown_refusal.py"}, "newName": "execute", "oldName": "process"}
+}

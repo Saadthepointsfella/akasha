@@ -1,0 +1,7 @@
+[package]
+name = "repo-scan-diesel-smoke"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+diesel = { version = "2.1", features = ["postgres"] }

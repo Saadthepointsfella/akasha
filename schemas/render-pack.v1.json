@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schemas/render-pack.v1.json",
+  "title": "Akasha deterministic render-pack manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "compilerVersion", "sourceRootSha256", "sourceCommit", "sourceDirty", "capturedAt", "requiredBanner", "canPresentAsCompleteGraph", "sourceArtifacts", "sections", "sectionCounts", "lod", "honesty"],
+  "properties": {
+    "schemaVersion": { "const": "akasha.render_pack_manifest.v1" },
+    "compilerVersion": { "const": "render-projection-v0" },
+    "sourceRootSha256": { "$ref": "#/$defs/Sha256" },
+    "sourceCommit": { "type": "string", "minLength": 7 },
+    "sourceDirty": { "type": "boolean" },
+    "capturedAt": { "type": "string" },
+    "requiredBanner": { "type": "string", "minLength": 1 },
+    "canPresentAsCompleteGraph": { "const": false },
+    "sourceArtifacts": { "type": "array", "items": { "$ref": "#/$defs/SourceArtifact" } },
+    "sections": { "type": "array", "minItems": 14, "items": { "$ref": "#/$defs/Section" } },
+    "sectionCounts": { "type": "object", "additionalProperties": { "type": ["integer", "null"], "minimum": 0 } },
+    "lod": { "$ref": "#/$defs/Lod" },
+    "honesty": {
+      "type": "object", "additionalProperties": false,
+      "required": ["pureProjection", "zeroInference", "abstentionsFirstClass", "coverageFirstClass"],
+      "properties": {
+        "pureProjection": { "const": true }, "zeroInference": { "const": true },
+        "abstentionsFirstClass": { "const": true }, "coverageFirstClass": { "const": true }
+      }
+    }
+  },
+  "$defs": {
+    "Sha256": { "type": "string", "pattern": "^[0-9A-F]{64}$" },
+    "SourceArtifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256", "bytes", "rowCount"],
+      "properties": {
+        "path": { "type": "string" }, "sha256": { "$ref": "#/$defs/Sha256" },
+        "bytes": { "type": "integer", "minimum": 0 }, "rowCount": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "Section": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "mediaType", "sha256", "bytes", "rowCount", "provenance"],
+      "properties": {
+        "path": { "type": "string" }, "mediaType": { "enum": ["application/json", "application/x-ndjson"] },
+        "sha256": { "$ref": "#/$defs/Sha256" }, "bytes": { "type": "integer", "minimum": 0 },
+        "rowCount": { "type": ["integer", "null"], "minimum": 0 },
+        "provenance": {
+          "type": "object", "additionalProperties": false, "required": ["sourceArtifacts", "projection"],
+          "properties": { "sourceArtifacts": { "type": "array", "items": { "$ref": "#/$defs/SourceArtifact" } }, "projection": { "const": "deterministic_zero_inference" } }
+        }
+      }
+    },
+    "Lod": {
+      "type": "object", "additionalProperties": false,
+      "required": ["strategy", "threshold", "defaultLevel", "districts", "districtEdges", "flaggedBecauseEndpointSpecHadNoScaleStrategy"],
+      "properties": {
+        "strategy": { "const": "district_top_level_path_v0" }, "threshold": { "const": 2000 },
+        "defaultLevel": { "enum": ["file", "district"] }, "districts": { "type": "integer", "minimum": 0 },
+        "districtEdges": { "type": "integer", "minimum": 0 }, "flaggedBecauseEndpointSpecHadNoScaleStrategy": { "const": true }
+      }
+    }
+  }
+}

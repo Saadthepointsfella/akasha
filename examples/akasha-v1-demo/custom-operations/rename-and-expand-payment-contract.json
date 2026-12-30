@@ -1,0 +1,18 @@
+{
+  "schema": "akasha.custom_operation.v1",
+  "operationId": "COP-AKASHA-DEMO-RENAME-AND-EXPAND-CONTRACT",
+  "name": "rename-and-expand-payment-contract",
+  "displayName": "Rename processor and expand payment contract",
+  "description": "Composes an independent Python rename with a payment contract expansion.",
+  "repositoryIdentity": {"repositoryId": "akasha-v1-demo", "canonicalRootFingerprint": "B68E9ADA4010066F304C6098901FC07E5A54349D91F1FB9B5696C02FB2EAFF19"},
+  "parameters": [
+    {"name": "renameTarget", "type": "CANONICAL_TARGET", "required": true, "description": "Python processor method target", "language": "python"},
+    {"name": "contractTarget", "type": "CANONICAL_TARGET", "required": true, "description": "Python payment contract target", "language": "python"}
+  ],
+  "steps": [
+    {"stepId": "rename-processor", "operation": "RENAME_SYMBOL", "language": "python", "target": {"kind": "PARAM_TARGET", "parameter": "renameTarget"}, "intentTemplate": {"newName": {"kind": "LITERAL", "value": "execute"}, "operationDetails": {"oldName": "process"}}, "dependsOn": []},
+    {"stepId": "expand-payment-contract", "operation": "CHANGE_CONTRACT_OR_SIGNATURE", "language": "python", "target": {"kind": "PARAM_TARGET", "parameter": "contractTarget"}, "intentTemplate": {"delta": {"kind": "INSERT_PARAMETER", "parameter": {"name": "ctx", "type": "RequestContext", "position": 0}}, "callerAdaptation": {"kind": "INSERT_ARGUMENT", "expression": "ctx", "position": 1}, "operationDetails": {}}, "dependsOn": []}
+  ],
+  "metadata": {"createdBy": "agent", "createdAt": "2026-08-30T00:00:00.000Z", "schemaVersion": "1"},
+  "definitionSha256": "E0144CB09590F61C4A495B5107CA1B38094FB55CB3C9C92167BCC663CD7EB98B"
+}
