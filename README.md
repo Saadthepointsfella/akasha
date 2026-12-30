@@ -6,6 +6,8 @@
 
 When a function is used all over your code, an agent pays to search, edit and check, step after step. Akasha finds the declaration and calls, swaps the arguments and checks the edits in one command. No AI makes the edits.
 
+![The Mosaic: Akasha's map of a public TypeScript app](docs/assets/mosaic.png)
+
 **58% fewer tokens** at the median and **about 66% lower estimated cost** than Codex alone, with the same correct edits. The [study plan](bench/reorder/protocol.json) covered 4 open-source repos and 40 runs with packages already installed. Codex received an [AGENTS.md note](bench/reorder/AGENT-NOTE.txt) about the command. These are historical results for that workflow. Run logs and audit results are archived separately.
 
 Without date-fns the median saving was **57%**. Codex looked for TypeScript in missing local directories there, though a compiler was on PATH. See the [calculation](bench/reorder/recount.py). Earlier Lemmy tests used more tokens. The gspread example returned NEEDS_YOU. Asking questions through Akasha did not save tokens in our tests.
